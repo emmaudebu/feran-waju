@@ -11,6 +11,8 @@ define( 'FW_VERSION', '1.0.0' );
 define( 'FW_DIR', get_template_directory() );
 define( 'FW_URI', get_template_directory_uri() );
 define( 'FW_HERO_SLIDES', 5 );
+define( 'FW_CERT_BADGES', 6 );
+define( 'FW_GOV_SUBJECT', 'Government / agency inquiry' );
 
 require FW_DIR . '/inc/setup.php';
 require FW_DIR . '/inc/template-tags.php';

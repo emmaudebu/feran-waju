@@ -28,6 +28,7 @@
 				<h2 class="site-footer__heading"><?php esc_html_e( 'Contact Us', 'feran-waju' ); ?></h2>
 				<?php fw_contact_block(); ?>
 				<?php fw_social_links(); ?>
+				<?php fw_capability_button( 'outline', 'btn--sm site-footer__download' ); ?>
 			</div>
 			<div class="site-footer__col site-footer__col--cta">
 				<h2 class="site-footer__heading"><?php esc_html_e( 'Have a Property?', 'feran-waju' ); ?></h2>

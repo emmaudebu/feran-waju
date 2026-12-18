@@ -66,14 +66,25 @@ fw_page_hero(
 			endwhile;
 			?>
 
+			<div class="gov-box">
+				<span class="contact-list__label"><?php esc_html_e( 'Government & Agency Inquiries', 'feran-waju' ); ?></span>
+				<p><?php esc_html_e( 'Contracting officers and prime contractors can reach us directly through this form. Choose the government inquiry subject and it is routed to our business email.', 'feran-waju' ); ?></p>
+				<a class="text-link" href="<?php echo esc_url( add_query_arg( 'subject', rawurlencode( FW_GOV_SUBJECT ), get_permalink() ) . '#fw-form-contact' ); ?>"><?php esc_html_e( 'Start a government inquiry', 'feran-waju' ); ?></a>
+				<?php fw_capability_button( 'outline', 'btn--sm' ); ?>
+			</div>
+
 			<div class="aside-links">
 				<a class="aside-link" href="<?php echo esc_url( fw_page_url( 'sell-your-property' ) ); ?>">
 					<?php echo fw_icon( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<span><strong><?php esc_html_e( 'Selling a property?', 'feran-waju' ); ?></strong> <?php esc_html_e( 'Use our property submission form.', 'feran-waju' ); ?></span>
 				</a>
+				<a class="aside-link" href="<?php echo esc_url( fw_page_url( 'contractor-application' ) ); ?>">
+					<?php echo fw_icon( 'repairs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<span><strong><?php esc_html_e( 'Contractor or trade professional?', 'feran-waju' ); ?></strong> <?php esc_html_e( 'Apply to join our network.', 'feran-waju' ); ?></span>
+				</a>
 				<a class="aside-link" href="<?php echo esc_url( fw_page_url( 'partner-with-us' ) ); ?>">
 					<?php echo fw_icon( 'handshake' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<span><strong><?php esc_html_e( 'Builder or contractor?', 'feran-waju' ); ?></strong> <?php esc_html_e( 'Introduce your business.', 'feran-waju' ); ?></span>
+					<span><strong><?php esc_html_e( 'Builder or real estate professional?', 'feran-waju' ); ?></strong> <?php esc_html_e( 'Introduce your business.', 'feran-waju' ); ?></span>
 				</a>
 			</div>
 		</aside>

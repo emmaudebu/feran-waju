@@ -14,6 +14,7 @@ function fw_defaults() {
 	return array(
 		'email'            => 'hello@feranandwaju.com',
 		'notify_email'     => '',
+		'gov_email'        => '',
 		'phone'            => '',
 		'address_line1'    => '4245 N Central Expy, #490',
 		'address_line2'    => 'Dallas, TX 75205',
@@ -74,6 +75,43 @@ function fw_page_hero_image() {
 		return 0;
 	}
 	return $slides[ $post_id % count( $slides ) ];
+}
+
+/**
+ * URL of the capability statement PDF chosen in the Customizer, or ''.
+ */
+function fw_capability_url() {
+	$id = absint( get_theme_mod( 'fw_capability_pdf' ) );
+	return $id && 'application/pdf' === get_post_mime_type( $id ) ? wp_get_attachment_url( $id ) : '';
+}
+
+function fw_capability_button( $variant = 'outline', $extra_class = '' ) {
+	$url = fw_capability_url();
+	if ( ! $url ) {
+		return;
+	}
+	printf(
+		'<a class="btn btn--%2$s %3$s" href="%1$s" download target="_blank" rel="noopener">%4$s<span>%5$s</span></a>',
+		esc_url( $url ),
+		esc_attr( $variant ),
+		esc_attr( $extra_class ),
+		fw_icon( 'download' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+		esc_html__( 'Download Capability Statement', 'feran-waju' )
+	);
+}
+
+/**
+ * Attachment IDs of approved certification badges, in order.
+ */
+function fw_certifications() {
+	$ids = array();
+	for ( $n = 1; $n <= FW_CERT_BADGES; $n++ ) {
+		$id = absint( get_theme_mod( 'fw_cert_' . $n ) );
+		if ( $id && wp_attachment_is_image( $id ) ) {
+			$ids[] = $id;
+		}
+	}
+	return $ids;
 }
 
 function fw_img( $file ) {

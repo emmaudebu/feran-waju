@@ -29,6 +29,7 @@ fw_page_hero(
 				<span class="story__stat-label"><?php esc_html_e( 'Focused on', 'feran-waju' ); ?></span>
 				<span class="story__stat-value"><?php esc_html_e( 'Dallas–Fort Worth', 'feran-waju' ); ?></span>
 			</div>
+			<?php fw_capability_button( 'outline', 'story__download' ); ?>
 		</div>
 		<div class="story__body prose reveal" style="--i:1">
 			<p class="lead"><?php esc_html_e( 'FERAN & WAJU LLC is a privately owned real estate investment and development company based in Dallas, Texas, with a vision to transform real estate opportunities into exceptional properties and lasting value.', 'feran-waju' ); ?></p>
@@ -47,6 +48,7 @@ fw_page_hero(
 <?php
 get_template_part( 'template-parts/section-mission' );
 get_template_part( 'template-parts/section-values' );
+get_template_part( 'template-parts/section-certifications' );
 ?>
 
 <section class="section section--ivory areas">

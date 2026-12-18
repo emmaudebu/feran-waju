@@ -55,6 +55,12 @@ $partners = array(
 				echo '</div>';
 			endwhile;
 			?>
+			<div class="aside-links">
+				<a class="aside-link" href="<?php echo esc_url( fw_page_url( 'contractor-application' ) ); ?>">
+					<?php echo fw_icon( 'repairs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<span><strong><?php esc_html_e( 'Contractor or trade professional?', 'feran-waju' ); ?></strong> <?php esc_html_e( 'Use our contractor application.', 'feran-waju' ); ?></span>
+				</a>
+			</div>
 			<div class="aside-contact">
 				<?php echo fw_icon( 'mail' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<div>

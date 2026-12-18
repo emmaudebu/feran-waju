@@ -1,6 +1,6 @@
 <?php
 /**
- * Lead forms: Sell Your Property, Partner With Us, Contact.
+ * Lead forms: Sell Your Property, Partner With Us, Contractor Application, Contact.
  *
  * Submissions are validated, stored as private "Submissions" in wp-admin and emailed to the team.
  *
@@ -46,6 +46,24 @@ function fw_forms() {
 				'message'      => array( 'label' => __( 'Tell us about your business and how we might work together', 'feran-waju' ), 'type' => 'textarea', 'required' => true, 'full' => true ),
 			),
 		),
+		'contractor' => array(
+			'label'  => __( 'Contractor Application', 'feran-waju' ),
+			'submit' => __( 'Submit Application', 'feran-waju' ),
+			'success_title' => __( 'Thank you — your application has been received.', 'feran-waju' ),
+			'success_text'  => __( 'We will review your details and reach out when a project matches your trade and service area. Submitting an application does not guarantee work.', 'feran-waju' ),
+			'fields' => array(
+				'name'         => array( 'label' => __( 'Contact name', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'name' ),
+				'company'      => array( 'label' => __( 'Company name', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'organization' ),
+				'email'        => array( 'label' => __( 'Email', 'feran-waju' ), 'type' => 'email', 'required' => true, 'autocomplete' => 'email' ),
+				'phone'        => array( 'label' => __( 'Phone', 'feran-waju' ), 'type' => 'tel', 'required' => true, 'autocomplete' => 'tel' ),
+				'trade'        => array( 'label' => __( 'Primary trade', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'General contractor', 'Framing / carpentry', 'Concrete / foundation', 'Roofing', 'Electrical', 'Plumbing', 'HVAC', 'Drywall / painting', 'Flooring / tile', 'Cabinetry / millwork', 'Landscaping / site work', 'Demolition', 'Other' ) ),
+				'experience'   => array( 'label' => __( 'Years in business', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Less than 2 years', '2–5 years', '5–10 years', '10+ years' ) ),
+				'area'         => array( 'label' => __( 'Service area', 'feran-waju' ), 'type' => 'text', 'required' => true, 'placeholder' => __( 'e.g. Dallas County, Tarrant County', 'feran-waju' ) ),
+				'insured'      => array( 'label' => __( 'Licensed and insured?', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Yes — licensed and insured', 'Insured only', 'Not currently' ) ),
+				'website'      => array( 'label' => __( 'Website or portfolio (optional)', 'feran-waju' ), 'type' => 'url', 'autocomplete' => 'url' ),
+				'message'      => array( 'label' => __( 'Tell us about your work', 'feran-waju' ), 'type' => 'textarea', 'required' => true, 'full' => true, 'placeholder' => __( 'Typical project size, crew size, certifications, references, availability.', 'feran-waju' ) ),
+			),
+		),
 		'contact' => array(
 			'label'  => __( 'Contact', 'feran-waju' ),
 			'submit' => __( 'Send Message', 'feran-waju' ),
@@ -55,7 +73,8 @@ function fw_forms() {
 				'name'    => array( 'label' => __( 'Full name', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'name' ),
 				'email'   => array( 'label' => __( 'Email', 'feran-waju' ), 'type' => 'email', 'required' => true, 'autocomplete' => 'email' ),
 				'phone'   => array( 'label' => __( 'Phone', 'feran-waju' ), 'type' => 'tel', 'autocomplete' => 'tel' ),
-				'subject' => array( 'label' => __( 'Subject', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'General inquiry', 'Selling a property', 'Partnership', 'Other' ) ),
+				'organization' => array( 'label' => __( 'Organization / agency (optional)', 'feran-waju' ), 'type' => 'text', 'autocomplete' => 'organization' ),
+				'subject' => array( 'label' => __( 'Subject', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'General inquiry', FW_GOV_SUBJECT, 'Selling a property', 'Partnership', 'Other' ) ),
 				'message' => array( 'label' => __( 'Message', 'feran-waju' ), 'type' => 'textarea', 'required' => true, 'full' => true ),
 			),
 		),
@@ -130,6 +149,10 @@ function fw_render_form( $type ) {
 			foreach ( $form['fields'] as $key => $field ) :
 				$field_id  = $id . '-' . $key;
 				$value     = isset( $values[ $key ] ) ? $values[ $key ] : '';
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- preselects an option only.
+				if ( ! $values && 'select' === $field['type'] && isset( $_GET[ $key ] ) && in_array( wp_unslash( $_GET[ $key ] ), $field['options'], true ) ) {
+					$value = wp_unslash( $_GET[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- whitelisted above.
+				}
 				$has_error = isset( $errors[ $key ] );
 				$required  = ! empty( $field['required'] );
 				$attrs     = $required ? ' required aria-required="true"' : '';
@@ -297,6 +320,10 @@ function fw_store_submission( $type, $values ) {
 	$title = $form['label'] . ' — ' . $values['name'];
 	if ( 'sell' === $type ) {
 		$title .= ' — ' . $values['address'] . ', ' . $values['city'];
+	} elseif ( 'contractor' === $type ) {
+		$title .= ' — ' . $values['company'] . ' (' . $values['trade'] . ')';
+	} elseif ( 'contact' === $type && FW_GOV_SUBJECT === $values['subject'] ) {
+		$title = __( 'Government Inquiry', 'feran-waju' ) . ' — ' . $values['name'] . ( $values['organization'] ? ', ' . $values['organization'] : '' );
 	}
 
 	$post_id = wp_insert_post(
@@ -312,7 +339,11 @@ function fw_store_submission( $type, $values ) {
 		update_post_meta( $post_id, 'fw_fields', $labelled );
 	}
 
-	$to   = fw_opt( 'notify_email' ) ? fw_opt( 'notify_email' ) : fw_opt( 'email' );
+	$to = fw_opt( 'notify_email' ) ? fw_opt( 'notify_email' ) : fw_opt( 'email' );
+	// Government inquiries go to the business email when one is set.
+	if ( 'contact' === $type && FW_GOV_SUBJECT === $values['subject'] && fw_opt( 'gov_email' ) ) {
+		$to = fw_opt( 'gov_email' );
+	}
 	$body = '';
 	foreach ( $labelled as $label => $value ) {
 		$body .= $label . ":\n" . $value . "\n\n";
@@ -322,5 +353,5 @@ function fw_store_submission( $type, $values ) {
 	}
 	$headers = array( 'Reply-To: ' . str_replace( array( '"', '<', '>', ',' ), '', $values['name'] ) . ' <' . $values['email'] . '>' );
 	/* translators: 1: form name, 2: submission title */
-	wp_mail( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $values['name'] ), $body, $headers );
+	wp_mail( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title ), $body, $headers );
 }

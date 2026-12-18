@@ -1,6 +1,6 @@
 <?php
 /**
- * Customizer: company details, homepage hero, forms.
+ * Customizer: company details, homepage hero, credentials, forms.
  *
  * @package feran-waju
  */
@@ -21,6 +21,7 @@ function fw_customize_register( $wp_customize ) {
 	$sections = array(
 		'fw_company' => __( 'Company & Contact Details', 'feran-waju' ),
 		'fw_hero'    => __( 'Homepage Hero', 'feran-waju' ),
+		'fw_credentials' => __( 'Capability Statement & Certifications', 'feran-waju' ),
 		'fw_forms'   => __( 'Forms & Notifications', 'feran-waju' ),
 		'fw_social'  => __( 'Social Profiles', 'feran-waju' ),
 		'fw_seo'     => __( 'Search Appearance', 'feran-waju' ),
@@ -39,6 +40,7 @@ function fw_customize_register( $wp_customize ) {
 		'hero_title'       => array( 'fw_hero', __( 'Hero title', 'feran-waju' ), 'text', 'sanitize_text_field' ),
 		'hero_text'        => array( 'fw_hero', __( 'Hero introduction', 'feran-waju' ), 'textarea', 'sanitize_textarea_field' ),
 		'notify_email'     => array( 'fw_forms', __( 'Send form notifications to (defaults to the public email)', 'feran-waju' ), 'email', 'sanitize_email' ),
+		'gov_email'        => array( 'fw_forms', __( 'Business email for government / agency inquiries (defaults to the address above)', 'feran-waju' ), 'email', 'sanitize_email' ),
 		'consent_text'     => array( 'fw_forms', __( 'Consent checkbox wording (use owner-approved text)', 'feran-waju' ), 'textarea', 'sanitize_textarea_field' ),
 		'linkedin'         => array( 'fw_social', __( 'LinkedIn URL', 'feran-waju' ), 'url', 'esc_url_raw' ),
 		'instagram'        => array( 'fw_social', __( 'Instagram URL', 'feran-waju' ), 'url', 'esc_url_raw' ),
@@ -83,6 +85,37 @@ function fw_customize_register( $wp_customize ) {
 					/* translators: %d: slide number */
 					'label'       => sprintf( __( 'Background slide %d', 'feran-waju' ), $n ),
 					'description' => 1 === $n ? __( 'Photos crossfade slowly behind the hero text and gold illustration. Use landscape images at least 1800px wide that the company owns or has licensed. Leave all empty for a plain dark background.', 'feran-waju' ) : '',
+				)
+			)
+		);
+	}
+
+	$wp_customize->add_setting( 'fw_capability_pdf', array( 'default' => '', 'sanitize_callback' => 'absint' ) );
+	$wp_customize->add_control(
+		new WP_Customize_Media_Control(
+			$wp_customize,
+			'fw_capability_pdf',
+			array(
+				'section'     => 'fw_credentials',
+				'mime_type'   => 'application/pdf',
+				'label'       => __( 'Capability statement (PDF)', 'feran-waju' ),
+				'description' => __( 'Shows a "Download Capability Statement" button in the footer and on the About and Contact pages. Replace the file here whenever the statement is updated. Leave empty to hide the buttons.', 'feran-waju' ),
+			)
+		)
+	);
+
+	for ( $n = 1; $n <= FW_CERT_BADGES; $n++ ) {
+		$wp_customize->add_setting( 'fw_cert_' . $n, array( 'default' => '', 'sanitize_callback' => 'absint' ) );
+		$wp_customize->add_control(
+			new WP_Customize_Media_Control(
+				$wp_customize,
+				'fw_cert_' . $n,
+				array(
+					'section'     => 'fw_credentials',
+					'mime_type'   => 'image',
+					/* translators: %d: badge number */
+					'label'       => sprintf( __( 'Certification badge %d', 'feran-waju' ), $n ),
+					'description' => 1 === $n ? __( 'Only add badges for certifications that have been verified and approved. The badge image\'s Title (set in the Media Library) is used as its label. The Certifications section stays hidden until at least one badge is added.', 'feran-waju' ) : '',
 				)
 			)
 		);
