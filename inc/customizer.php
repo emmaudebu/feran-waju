@@ -24,6 +24,7 @@ function fw_customize_register( $wp_customize ) {
 		'fw_credentials' => __( 'Capability Statement & Certifications', 'feran-waju' ),
 		'fw_forms'   => __( 'Forms & Notifications', 'feran-waju' ),
 		'fw_social'  => __( 'Social Profiles', 'feran-waju' ),
+		'fw_coming_soon' => __( 'Coming Soon Mode', 'feran-waju' ),
 		'fw_seo'     => __( 'Search Appearance', 'feran-waju' ),
 	);
 	foreach ( $sections as $id => $title ) {
@@ -45,6 +46,7 @@ function fw_customize_register( $wp_customize ) {
 		'linkedin'         => array( 'fw_social', __( 'LinkedIn URL', 'feran-waju' ), 'url', 'esc_url_raw' ),
 		'instagram'        => array( 'fw_social', __( 'Instagram URL', 'feran-waju' ), 'url', 'esc_url_raw' ),
 		'facebook'         => array( 'fw_social', __( 'Facebook URL', 'feran-waju' ), 'url', 'esc_url_raw' ),
+		'coming_soon_text' => array( 'fw_coming_soon', __( 'Coming Soon message', 'feran-waju' ), 'textarea', 'sanitize_textarea_field' ),
 		'meta_description' => array( 'fw_seo', __( 'Default meta description', 'feran-waju' ), 'textarea', 'sanitize_textarea_field' ),
 	);
 
@@ -90,6 +92,18 @@ function fw_customize_register( $wp_customize ) {
 		);
 	}
 
+	$wp_customize->add_setting( 'fw_coming_soon', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean' ) );
+	$wp_customize->add_control(
+		'fw_coming_soon',
+		array(
+			'section'     => 'fw_coming_soon',
+			'type'        => 'checkbox',
+			'priority'    => 1,
+			'label'       => __( 'Show the Coming Soon page to visitors', 'feran-waju' ),
+			'description' => __( 'While this is ticked, visitors only see the Coming Soon page. Logged-in editors still see the full site. Untick and Publish to launch.', 'feran-waju' ),
+		)
+	);
+
 	$wp_customize->add_setting( 'fw_capability_pdf', array( 'default' => '', 'sanitize_callback' => 'absint' ) );
 	$wp_customize->add_control(
 		new WP_Customize_Media_Control(
@@ -115,7 +129,7 @@ function fw_customize_register( $wp_customize ) {
 					'mime_type'   => 'image',
 					/* translators: %d: badge number */
 					'label'       => sprintf( __( 'Certification badge %d', 'feran-waju' ), $n ),
-					'description' => 1 === $n ? __( 'Only add badges for certifications that have been verified and approved. The badge image\'s Title (set in the Media Library) is used as its label. The Certifications section stays hidden until at least one badge is added.', 'feran-waju' ) : '',
+					'description' => 1 === $n ? __( 'Only add badges for certifications that have been verified and approved. The badge image\'s Title (set in the Media Library) is used as its label. Badges appear under the heading of the About section on the homepage, and stay hidden until at least one badge is added.', 'feran-waju' ) : '',
 				)
 			)
 		);

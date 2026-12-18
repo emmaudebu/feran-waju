@@ -48,7 +48,6 @@ fw_page_hero(
 <?php
 get_template_part( 'template-parts/section-mission' );
 get_template_part( 'template-parts/section-values' );
-get_template_part( 'template-parts/section-certifications' );
 ?>
 
 <section class="section section--ivory areas">

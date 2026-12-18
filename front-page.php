@@ -88,6 +88,7 @@ $slides = fw_hero_slides();
 		<div class="intro__head reveal">
 			<?php fw_eyebrow( __( 'About FERAN & WAJU', 'feran-waju' ) ); ?>
 			<h2 class="section-title"><?php esc_html_e( 'More Than Real Estate.', 'feran-waju' ); ?> <em><?php esc_html_e( 'A Lasting Legacy.', 'feran-waju' ); ?></em></h2>
+			<?php get_template_part( 'template-parts/certifications' ); ?>
 		</div>
 		<div class="intro__body reveal" style="--i:1">
 			<p class="lead"><?php esc_html_e( 'Founded with a vision to build a lasting family legacy, FERAN & WAJU LLC is guided by integrity, thoughtful planning and a commitment to quality.', 'feran-waju' ); ?></p>
