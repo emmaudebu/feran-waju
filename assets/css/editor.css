@@ -1,0 +1,22 @@
+/* Block editor styles — keep page content matching the front end. */
+body {
+	font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+	font-size: 17px;
+	line-height: 1.75;
+	color: #1c1b19;
+	background: #fbf9f5;
+}
+h1, h2, h3, h4, h5, h6,
+.editor-post-title__input {
+	font-family: "Cormorant Garamond", Georgia, serif;
+	font-weight: 500;
+	line-height: 1.1;
+}
+a { color: #86682f; }
+blockquote {
+	border-left: 2px solid #c9a45c;
+	padding-left: 28px;
+	font-family: "Cormorant Garamond", Georgia, serif;
+	font-size: 1.5em;
+	font-style: italic;
+}
