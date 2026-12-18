@@ -20,4 +20,5 @@ require FW_DIR . '/inc/icons.php';
 require FW_DIR . '/inc/customizer.php';
 require FW_DIR . '/inc/post-types.php';
 require FW_DIR . '/inc/forms.php';
+require FW_DIR . '/inc/mail.php';
 require FW_DIR . '/inc/coming-soon.php';

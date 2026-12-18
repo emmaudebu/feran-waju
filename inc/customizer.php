@@ -129,7 +129,7 @@ function fw_customize_register( $wp_customize ) {
 					'mime_type'   => 'image',
 					/* translators: %d: badge number */
 					'label'       => sprintf( __( 'Certification badge %d', 'feran-waju' ), $n ),
-					'description' => 1 === $n ? __( 'Only add badges for certifications that have been verified and approved. The badge image\'s Title (set in the Media Library) is used as its label. Badges appear under the heading of the About section on the homepage, and stay hidden until at least one badge is added.', 'feran-waju' ) : '',
+					'description' => 1 === $n ? __( 'Only add badges for certifications that have been verified and approved. The badge image\'s Title (set in the Media Library) is used as its label. Badges appear on the homepage About section and the About page, and stay hidden until at least one badge is added.', 'feran-waju' ) : '',
 				)
 			)
 		);

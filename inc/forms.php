@@ -344,14 +344,55 @@ function fw_store_submission( $type, $values ) {
 	if ( 'contact' === $type && FW_GOV_SUBJECT === $values['subject'] && fw_opt( 'gov_email' ) ) {
 		$to = fw_opt( 'gov_email' );
 	}
-	$body = '';
+	$dashboard_url = ( $post_id && ! is_wp_error( $post_id ) ) ? admin_url( 'post.php?post=' . $post_id . '&action=edit' ) : '';
+	$is_gov        = 'contact' === $type && FW_GOV_SUBJECT === $values['subject'];
+
+	$text = '';
 	foreach ( $labelled as $label => $value ) {
-		$body .= $label . ":\n" . $value . "\n\n";
+		$text .= $label . ":\n" . $value . "\n\n";
 	}
-	if ( $post_id && ! is_wp_error( $post_id ) ) {
-		$body .= __( 'View in dashboard:', 'feran-waju' ) . ' ' . admin_url( 'post.php?post=' . $post_id . '&action=edit' ) . "\n";
+	if ( $dashboard_url ) {
+		$text .= __( 'View in dashboard:', 'feran-waju' ) . ' ' . $dashboard_url . "\n";
 	}
-	$headers = array( 'Reply-To: ' . str_replace( array( '"', '<', '>', ',' ), '', $values['name'] ) . ' <' . $values['email'] . '>' );
+
+	// Name, email and phone head the email's contact card, so they are left out of the detail rows.
+	$rows = array();
+	foreach ( $form['fields'] as $key => $field ) {
+		if ( '' !== $values[ $key ] && ! in_array( $key, array( 'name', 'email', 'phone' ), true ) ) {
+			$rows[] = array( 'label' => $field['label'], 'value' => $values[ $key ], 'type' => $field['type'] );
+		}
+	}
+	ob_start();
+	get_template_part(
+		'template-parts/email-submission',
+		null,
+		array(
+			'form_label'    => $form['label'],
+			/* translators: %s: form name, e.g. Contractor Application */
+			'heading'       => $is_gov ? __( 'New Government Inquiry', 'feran-waju' ) : sprintf( __( 'New %s', 'feran-waju' ), 'contact' === $type ? __( 'Message', 'feran-waju' ) : $form['label'] ),
+			'rows'          => $rows,
+			'consent'       => fw_opt( 'consent_text' ),
+			'name'          => $values['name'],
+			'email'         => $values['email'],
+			'phone'         => isset( $values['phone'] ) ? $values['phone'] : '',
+			'dashboard_url' => $dashboard_url,
+			'badge'         => $is_gov ? __( 'Government / Agency', 'feran-waju' ) : '',
+			'submitted'     => wp_date( 'l, F j, Y \\a\\t g:i a' ),
+		)
+	);
+	$html = ob_get_clean();
+
+	// Plain-text copy for email apps that don't display HTML.
+	$alt_body = function ( $phpmailer ) use ( $text ) {
+		$phpmailer->AltBody = $text; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+	};
+	add_action( 'phpmailer_init', $alt_body );
+
+	$headers = array(
+		'Content-Type: text/html; charset=UTF-8',
+		'Reply-To: ' . str_replace( array( '"', '<', '>', ',' ), '', $values['name'] ) . ' <' . $values['email'] . '>',
+	);
 	/* translators: 1: form name, 2: submission title */
-	wp_mail( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title ), $body, $headers );
+	wp_mail( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title ), $html, $headers );
+	remove_action( 'phpmailer_init', $alt_body );
 }
