@@ -132,6 +132,22 @@ function fw_mail_last_queue_id() {
 }
 
 /**
+ * The mail server's own words when it refused the last SMTP message, e.g.
+ * "550 Rejected: message looks like spam". PHPMailer only reports "Data not accepted".
+ */
+function fw_mail_server_error() {
+	global $phpmailer;
+	// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer API.
+	if ( ! $phpmailer instanceof PHPMailer\PHPMailer\PHPMailer || 'smtp' !== $phpmailer->Mailer ) {
+		return '';
+	}
+	$smtp  = $phpmailer->getSMTPInstance();
+	$error = $smtp->getError();
+	$reply = ! empty( $error['detail'] ) ? $error['detail'] : $smtp->getLastReply();
+	return trim( preg_replace( '/\s+/', ' ', (string) $reply ) );
+}
+
+/**
  * wp_mail() that also reports what happened: sent or not, the server's queue ID and any error.
  */
 function fw_mail_send( $to, $subject, $message, $headers = array() ) {
@@ -142,6 +158,15 @@ function fw_mail_send( $to, $subject, $message, $headers = array() ) {
 	add_action( 'wp_mail_failed', $capture );
 	$sent = wp_mail( $to, $subject, $message, $headers );
 	remove_action( 'wp_mail_failed', $capture );
+
+	if ( ! $sent ) {
+		$reply = fw_mail_server_error();
+		if ( $reply ) {
+			/* translators: %s: the mail server's reply */
+			$error .= ' ' . sprintf( __( 'Mail server said: %s', 'feran-waju' ), $reply );
+		}
+		error_log( 'FERAN & WAJU: email to ' . $to . ' failed. ' . $error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+	}
 
 	return array(
 		'sent'      => (bool) $sent,
@@ -252,8 +277,8 @@ function fw_mail_send_test() {
 		$phpmailer->SMTPDebug   = 2;
 		$phpmailer->Debugoutput = function ( $line ) use ( &$log ) {
 			$line = trim( $line );
-			if ( 0 === strpos( $line, 'CLIENT -> SERVER: ' ) ) {
-				$command = substr( $line, 18 );
+			if ( 0 === strpos( $line, 'CLIENT -> SERVER:' ) ) {
+				$command = trim( substr( $line, 17 ) );
 				if ( 0 === stripos( $command, 'AUTH' ) ) {
 					$line = 'CLIENT -> SERVER: AUTH [hidden]';
 				} elseif ( ! preg_match( '/^(EHLO|HELO|STARTTLS|MAIL FROM|RCPT TO|DATA|QUIT|RSET)\b/i', $command ) ) {
