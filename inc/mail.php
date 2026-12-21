@@ -228,9 +228,12 @@ function fw_mail_dashboard_widget_html() {
 	echo '<p class="description">' . esc_html__( 'Server functions:', 'feran-waju' ) . ' ' . esc_html( implode( ' · ', $checks ) ) . ( fw_smtp_configured() ? ' · FW_SMTP_PASS ✓' : '' ) . '</p>';
 	if ( $transport ) {
 		printf(
-			'<form method="post" action="%1$s"><input type="hidden" name="action" value="fw_mail_test">%2$s<button type="submit" class="button button-primary">%3$s</button></form>',
+			'<form method="post" action="%1$s"><input type="hidden" name="action" value="fw_mail_test">%2$s<p><label for="fw_mail_test_to">%3$s</label><br><input type="email" id="fw_mail_test_to" name="fw_mail_test_to" class="regular-text" value="%4$s"></p><p class="description">%5$s</p><p><button type="submit" class="button button-primary">%6$s</button></p></form>',
 			esc_url( admin_url( 'admin-post.php' ) ),
 			wp_nonce_field( 'fw_mail_test', '_wpnonce', true, false ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+			esc_html__( 'Send test to', 'feran-waju' ),
+			esc_attr( fw_mail_notify_address() ),
+			esc_html__( 'To check delivery and authentication, send a test to a Gmail address and use “Show original”: SPF, DKIM and DMARC should all say PASS.', 'feran-waju' ),
 			esc_html__( 'Send test email', 'feran-waju' )
 		);
 	}
@@ -262,8 +265,9 @@ function fw_mail_send_test() {
 		// phpcs:enable
 	};
 	add_action( 'phpmailer_init', $debug, 99 );
+	$to   = isset( $_POST['fw_mail_test_to'] ) ? sanitize_email( wp_unslash( $_POST['fw_mail_test_to'] ) ) : '';
 	$test = fw_mail_send(
-		fw_mail_notify_address(),
+		is_email( $to ) ? $to : fw_mail_notify_address(),
 		__( '[FERAN & WAJU] Website email test', 'feran-waju' ),
 		sprintf(
 			/* translators: 1: site URL, 2: sending method, 3: date and time */
