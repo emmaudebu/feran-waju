@@ -6,13 +6,18 @@
  * sender (Return-Path), so SPF and the server's DKIM signature both align with the From
  * address and pass the domain's DMARC policy.
  *
- * Hosts that disable PHP's mail() need SMTP. Add the mailbox password to wp-config.php and
- * all site mail goes through it:
+ * Transport, in order of preference:
+ * 1. SMTP, when a mailbox password is set in wp-config.php:
  *
- *     define( 'FW_SMTP_PASS', '...' );
+ *        define( 'FW_SMTP_PASS', '...' );
  *
- * Optional overrides: FW_SMTP_USER (default no-reply@<domain>), FW_SMTP_HOST (default
- * mail.<domain>), FW_SMTP_PORT (default 465, SSL).
+ *    Optional overrides: FW_SMTP_USER (default no-reply@<domain>), FW_SMTP_HOST (default
+ *    mail.<domain>), FW_SMTP_PORT (default 465, SSL).
+ * 2. PHP's mail() function.
+ * 3. The server's sendmail program, for hosts (like Truehost) that disable mail() but
+ *    still allow popen(). No password needed: the server's own mail service delivers it.
+ *
+ * Dashboard → "Website Email" shows the active transport and sends a test message.
  *
  * @package feran-waju
  */
@@ -32,10 +37,23 @@ function fw_smtp_configured() {
 }
 
 /**
- * Whether this server can send mail at all (SMTP set up, or PHP mail() available).
+ * How this server can send mail: 'smtp', 'mail', 'sendmail', or '' when it can't.
  */
+function fw_mail_transport() {
+	if ( fw_smtp_configured() ) {
+		$transport = 'smtp';
+	} elseif ( function_exists( 'mail' ) ) {
+		$transport = 'mail';
+	} elseif ( function_exists( 'popen' ) && function_exists( 'escapeshellcmd' ) && function_exists( 'escapeshellarg' ) ) {
+		$transport = 'sendmail';
+	} else {
+		$transport = '';
+	}
+	return apply_filters( 'fw_mail_transport', $transport );
+}
+
 function fw_mail_can_send() {
-	return fw_smtp_configured() || function_exists( 'mail' );
+	return '' !== fw_mail_transport();
 }
 
 add_filter( 'wp_mail_from', 'fw_mail_from_address' );
@@ -53,7 +71,12 @@ add_action(
 	function ( $phpmailer ) {
 		$phpmailer->Sender = $phpmailer->From;
 
-		if ( ! fw_smtp_configured() ) {
+		$transport = fw_mail_transport();
+		if ( 'sendmail' === $transport ) {
+			$phpmailer->isSendmail();
+			return;
+		}
+		if ( 'smtp' !== $transport ) {
 			return;
 		}
 		$phpmailer->isSMTP();
@@ -69,15 +92,96 @@ add_action(
 
 /**
  * Last line of defence: if mail can't be sent, skip it instead of letting PHPMailer
- * fatally call a disabled mail() function. Returning non-null short-circuits wp_mail().
+ * fatally call a disabled function. Returning non-null short-circuits wp_mail().
  */
 add_filter(
 	'pre_wp_mail',
 	function ( $result ) {
 		if ( null === $result && ! fw_mail_can_send() ) {
-			error_log( 'FERAN & WAJU: email not sent — PHP mail() is disabled on this server and SMTP is not configured (define FW_SMTP_PASS in wp-config.php).' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'FERAN & WAJU: email not sent — this server allows neither mail() nor sendmail, and SMTP is not configured (define FW_SMTP_PASS in wp-config.php).' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			return false;
 		}
 		return $result;
 	}
 );
+
+/* ---------- Dashboard: status and test email ---------- */
+
+function fw_mail_transport_label( $transport ) {
+	$labels = array(
+		'smtp'     => __( 'SMTP (authenticated mailbox)', 'feran-waju' ),
+		'mail'     => __( 'PHP mail()', 'feran-waju' ),
+		'sendmail' => __( 'Server sendmail', 'feran-waju' ),
+	);
+	return isset( $labels[ $transport ] ) ? $labels[ $transport ] : __( 'None — emails cannot be sent', 'feran-waju' );
+}
+
+function fw_mail_notify_address() {
+	return fw_opt( 'notify_email' ) ? fw_opt( 'notify_email' ) : fw_opt( 'email' );
+}
+
+function fw_mail_dashboard_widget() {
+	if ( current_user_can( 'manage_options' ) ) {
+		wp_add_dashboard_widget( 'fw_mail_status', __( 'Website Email', 'feran-waju' ), 'fw_mail_dashboard_widget_html' );
+	}
+}
+add_action( 'wp_dashboard_setup', 'fw_mail_dashboard_widget' );
+
+function fw_mail_dashboard_widget_html() {
+	$transport = fw_mail_transport();
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only result flag.
+	$result = isset( $_GET['fw_mail_test'] ) ? sanitize_key( $_GET['fw_mail_test'] ) : '';
+	if ( 'sent' === $result ) {
+		echo '<div class="notice notice-success inline"><p>' . esc_html( sprintf( /* translators: %s: email address */ __( 'Test email handed to the mail server for %s. Check that inbox, including Junk.', 'feran-waju' ), fw_mail_notify_address() ) ) . '</p></div>';
+	} elseif ( 'failed' === $result ) {
+		$error = get_transient( 'fw_mail_test_error' );
+		echo '<div class="notice notice-error inline"><p>' . esc_html__( 'The test email could not be sent.', 'feran-waju' ) . ( $error ? ' ' . esc_html( $error ) : '' ) . '</p></div>';
+	}
+	printf(
+		'<p><strong>%1$s</strong> %2$s<br><strong>%3$s</strong> %4$s<br><strong>%5$s</strong> %6$s</p>',
+		esc_html__( 'Sending method:', 'feran-waju' ),
+		esc_html( fw_mail_transport_label( $transport ) ),
+		esc_html__( 'From:', 'feran-waju' ),
+		esc_html( fw_mail_from_address() ),
+		esc_html__( 'Form notifications go to:', 'feran-waju' ),
+		esc_html( fw_mail_notify_address() )
+	);
+	if ( $transport ) {
+		printf(
+			'<form method="post" action="%1$s"><input type="hidden" name="action" value="fw_mail_test">%2$s<button type="submit" class="button button-primary">%3$s</button></form>',
+			esc_url( admin_url( 'admin-post.php' ) ),
+			wp_nonce_field( 'fw_mail_test', '_wpnonce', true, false ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+			esc_html__( 'Send test email', 'feran-waju' )
+		);
+	}
+}
+
+function fw_mail_send_test() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to do that.', 'feran-waju' ) );
+	}
+	check_admin_referer( 'fw_mail_test' );
+
+	$error   = '';
+	$capture = function ( $wp_error ) use ( &$error ) {
+		$error = $wp_error->get_error_message();
+	};
+	add_action( 'wp_mail_failed', $capture );
+	$sent = wp_mail(
+		fw_mail_notify_address(),
+		__( '[FERAN & WAJU] Website email test', 'feran-waju' ),
+		sprintf(
+			/* translators: 1: site URL, 2: sending method, 3: date and time */
+			__( "This is a test from %1\$s.\n\nIf you can read this, form notifications from the website will reach this inbox.\n\nSending method: %2\$s\nSent: %3\$s", 'feran-waju' ),
+			home_url( '/' ),
+			fw_mail_transport_label( fw_mail_transport() ),
+			wp_date( 'F j, Y g:i a' )
+		)
+	);
+	remove_action( 'wp_mail_failed', $capture );
+
+	set_transient( 'fw_mail_test_error', $error, 10 * MINUTE_IN_SECONDS );
+	wp_safe_redirect( add_query_arg( 'fw_mail_test', $sent ? 'sent' : 'failed', admin_url( 'index.php' ) ) . '#fw_mail_status' );
+	exit;
+}
+add_action( 'admin_post_fw_mail_test', 'fw_mail_send_test' );
