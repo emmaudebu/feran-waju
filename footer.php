@@ -32,7 +32,7 @@
 			</div>
 			<div class="site-footer__col site-footer__col--cta">
 				<h2 class="site-footer__heading"><?php esc_html_e( 'Have a Property?', 'feran-waju' ); ?></h2>
-				<p><?php esc_html_e( 'We evaluate homes needing repairs, tear-downs, vacant land and other residential properties across Dallas–Fort Worth.', 'feran-waju' ); ?></p>
+				<p><?php esc_html_e( 'We evaluate vacant land, tear-downs, renovation opportunities and residential development sites across Dallas–Fort Worth and surrounding areas.', 'feran-waju' ); ?></p>
 				<?php fw_button( __( 'Submit Your Property', 'feran-waju' ), fw_page_url( 'sell-your-property' ), 'outline', 'btn--sm' ); ?>
 			</div>
 		</div>
@@ -43,6 +43,7 @@
 			</nav>
 			<p class="site-footer__copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> FERAN &amp; WAJU LLC. <?php esc_html_e( 'All rights reserved.', 'feran-waju' ); ?></p>
 		</div>
+		<p class="site-footer__note"><?php esc_html_e( 'Photographs and renderings on this website are illustrative and do not depict completed FERAN & WAJU projects unless a project is identified as completed.', 'feran-waju' ); ?></p>
 	</div>
 </footer>
 

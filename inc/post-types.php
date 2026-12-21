@@ -64,8 +64,37 @@ function fw_development_fields() {
 	return array(
 		'fw_location' => __( 'Location (e.g. Oak Cliff, Dallas)', 'feran-waju' ),
 		'fw_type'     => __( 'Project type (e.g. Townhomes)', 'feran-waju' ),
-		'fw_status'   => __( 'Status (e.g. In Planning, Under Construction, Completed)', 'feran-waju' ),
 	);
+}
+
+/**
+ * Project statuses, grouped into the portfolio's filter stages.
+ */
+function fw_development_statuses() {
+	return array(
+		'Concept'            => 'planning',
+		'In Planning'        => 'planning',
+		'Pre-Development'    => 'planning',
+		'Under Construction' => 'construction',
+		'Completed'          => 'completed',
+	);
+}
+
+function fw_development_stages() {
+	return array(
+		'planning'     => __( 'Concept & Planning', 'feran-waju' ),
+		'construction' => __( 'Under Construction', 'feran-waju' ),
+		'completed'    => __( 'Completed', 'feran-waju' ),
+	);
+}
+
+/**
+ * Filter stage for a development; anything not yet built counts as planning.
+ */
+function fw_development_stage( $post_id ) {
+	$statuses = fw_development_statuses();
+	$status   = get_post_meta( $post_id, 'fw_status', true );
+	return isset( $statuses[ $status ] ) ? $statuses[ $status ] : 'planning';
 }
 
 function fw_development_meta_box() {
@@ -83,10 +112,18 @@ function fw_development_meta_box_html( $post ) {
 			esc_attr( get_post_meta( $post->ID, $key, true ) )
 		);
 	}
+	$current = get_post_meta( $post->ID, 'fw_status', true );
+	echo '<p><label for="fw_status" style="display:block;margin-bottom:4px">' . esc_html__( 'Status', 'feran-waju' ) . '</label><select class="widefat" id="fw_status" name="fw_status">';
+	foreach ( array_keys( fw_development_statuses() ) as $status ) {
+		printf( '<option value="%1$s" %2$s>%1$s</option>', esc_attr( $status ), selected( $current, $status, false ) );
+	}
+	echo '</select></p>';
+	echo '<p class="description">' . esc_html__( 'Only choose Completed for projects the company has actually finished, with real photos.', 'feran-waju' ) . '</p>';
 	printf(
 		'<p><label><input type="checkbox" name="fw_illustrative" value="1" %1$s> %2$s</label></p>',
-		checked( get_post_meta( $post->ID, 'fw_illustrative', true ), '1', false ),
-		esc_html__( 'Featured image is illustrative (not the actual project)', 'feran-waju' )
+		// New projects start marked illustrative until real photos are added.
+		checked( 'auto-draft' === $post->post_status || get_post_meta( $post->ID, 'fw_illustrative', true ), true, false ),
+		esc_html__( 'Images are illustrative or concept renderings (not photos of the actual project)', 'feran-waju' )
 	);
 }
 
@@ -104,6 +141,9 @@ function fw_development_save( $post_id ) {
 		if ( isset( $_POST[ $key ] ) ) {
 			update_post_meta( $post_id, $key, sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
 		}
+	}
+	if ( isset( $_POST['fw_status'] ) && isset( fw_development_statuses()[ wp_unslash( $_POST['fw_status'] ) ] ) ) {
+		update_post_meta( $post_id, 'fw_status', sanitize_text_field( wp_unslash( $_POST['fw_status'] ) ) );
 	}
 	update_post_meta( $post_id, 'fw_illustrative', empty( $_POST['fw_illustrative'] ) ? '' : '1' );
 

@@ -19,7 +19,7 @@ $focus = array(
 	array(
 		'icon'  => 'land',
 		'title' => __( 'Land Acquisition', 'feran-waju' ),
-		'text'  => __( 'Evaluating vacant lots and redevelopment sites across Dallas–Fort Worth.', 'feran-waju' ),
+		'text'  => __( 'Evaluating vacant lots and redevelopment sites across Dallas–Fort Worth and surrounding areas.', 'feran-waju' ),
 	),
 	array(
 		'icon'  => 'investments',

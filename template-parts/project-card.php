@@ -9,7 +9,7 @@ $location = get_post_meta( get_the_ID(), 'fw_location', true );
 $status   = get_post_meta( get_the_ID(), 'fw_status', true );
 $type     = get_post_meta( get_the_ID(), 'fw_type', true );
 ?>
-<article class="project-card reveal">
+<article class="project-card reveal" data-stage="<?php echo esc_attr( fw_development_stage( get_the_ID() ) ); ?>">
 	<a class="project-card__link" href="<?php the_permalink(); ?>">
 		<div class="project-card__media">
 			<?php if ( has_post_thumbnail() ) : ?>
@@ -21,7 +21,7 @@ $type     = get_post_meta( get_the_ID(), 'fw_type', true );
 				<span class="project-card__status"><?php echo esc_html( $status ); ?></span>
 			<?php endif; ?>
 			<?php if ( has_post_thumbnail() && get_post_meta( get_the_ID(), 'fw_illustrative', true ) ) : ?>
-				<span class="illustrative-tag"><?php esc_html_e( 'Illustrative photo', 'feran-waju' ); ?></span>
+				<?php fw_illustrative_tag( __( 'Concept image', 'feran-waju' ) ); ?>
 			<?php endif; ?>
 		</div>
 		<div class="project-card__body">

@@ -11,7 +11,7 @@ fw_page_hero(
 	array(
 		'eyebrow' => __( 'Contractor Network', 'feran-waju' ),
 		'title'   => __( 'Join our network of <em>trusted trades.</em>', 'feran-waju' ),
-		'lead'    => __( 'We are building a network of reliable contractors and trade professionals across Dallas–Fort Worth for our residential development and redevelopment projects.', 'feran-waju' ),
+		'lead'    => __( 'We are building a network of reliable contractors and trade professionals across Dallas–Fort Worth and surrounding areas for residential, redevelopment and property service projects.', 'feran-waju' ),
 	)
 );
 
@@ -46,6 +46,21 @@ $steps = array(
 			<?php fw_eyebrow( __( 'Apply', 'feran-waju' ) ); ?>
 			<h2 class="section-title section-title--sm"><?php esc_html_e( 'Tell us about your company and your trade.', 'feran-waju' ); ?></h2>
 			<p><?php esc_html_e( 'We value craftsmanship, reliability and integrity. Applications are kept on file and reviewed as new projects come up.', 'feran-waju' ); ?></p>
+			<h3 class="aside-heading"><?php esc_html_e( 'What we look for', 'feran-waju' ); ?></h3>
+			<ul class="check-list check-list--sm" role="list">
+				<?php
+				$requirements = array(
+					array( 'badge', __( 'Licensed where your trade requires it', 'feran-waju' ) ),
+					array( 'shield', __( 'General liability insurance and workers’ compensation', 'feran-waju' ) ),
+					array( 'document', __( 'W-9 and certificate of insurance on request', 'feran-waju' ) ),
+					array( 'conversation', __( 'Verifiable references from recent projects', 'feran-waju' ) ),
+					array( 'hardhat', __( 'A commitment to safety and clean job sites', 'feran-waju' ) ),
+				);
+				foreach ( $requirements as list( $icon, $label ) ) :
+					?>
+					<li><?php echo fw_icon( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $label ); ?></span></li>
+				<?php endforeach; ?>
+			</ul>
 			<?php
 			while ( have_posts() ) :
 				the_post();

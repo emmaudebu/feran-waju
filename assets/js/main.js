@@ -45,7 +45,7 @@
 				toggle.focus();
 			}
 		});
-		window.matchMedia('(min-width: 1081px)').addEventListener('change', function (mq) {
+		window.matchMedia('(min-width: 1181px)').addEventListener('change', function (mq) {
 			if (mq.matches) setOpen(false);
 		});
 	}
@@ -131,6 +131,24 @@
 			if (label && btn.dataset.labelSending) label.textContent = btn.dataset.labelSending;
 		});
 	});
+
+	/* Developments: filter the portfolio by stage. */
+	var filterBtns = document.querySelectorAll('.portfolio-filter__btn');
+	var portfolio = document.querySelector('[data-portfolio]');
+	if (filterBtns.length && portfolio) {
+		filterBtns.forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				var stage = btn.dataset.filter;
+				filterBtns.forEach(function (other) {
+					other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+				});
+				portfolio.querySelectorAll('.project-card').forEach(function (card) {
+					card.hidden = stage !== 'all' && card.dataset.stage !== stage;
+					if (!card.hidden) card.classList.add('is-visible');
+				});
+			});
+		});
+	}
 
 	/* Development gallery lightbox. */
 	var lightbox = document.querySelector('.lightbox');

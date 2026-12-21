@@ -17,18 +17,26 @@ function fw_forms() {
 			'success_title' => __( 'Thank you — we have received your property details.', 'feran-waju' ),
 			'success_text'  => __( 'Our team will review your submission and reach out if the property aligns with our current focus. Submission does not guarantee an offer.', 'feran-waju' ),
 			'fields' => array(
+				'h_contact'     => array( 'label' => __( 'Your details', 'feran-waju' ), 'type' => 'heading' ),
 				'name'          => array( 'label' => __( 'Full name', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'name' ),
 				'email'         => array( 'label' => __( 'Email', 'feran-waju' ), 'type' => 'email', 'required' => true, 'autocomplete' => 'email' ),
 				'phone'         => array( 'label' => __( 'Phone', 'feran-waju' ), 'type' => 'tel', 'required' => true, 'autocomplete' => 'tel' ),
-				'relationship'  => array( 'label' => __( 'I am the', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Property owner', 'Agent / representative', 'Other' ) ),
-				'address'       => array( 'label' => __( 'Property address', 'feran-waju' ), 'type' => 'text', 'required' => true, 'full' => true, 'autocomplete' => 'street-address' ),
+				'relationship'  => array( 'label' => __( 'I am the', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Property owner', 'Agent / representative', 'Developer / investor', 'Other' ) ),
+				'h_property'    => array( 'label' => __( 'The property', 'feran-waju' ), 'type' => 'heading' ),
+				'property_type' => array( 'label' => __( 'Opportunity type', 'feran-waju' ), 'type' => 'select', 'required' => true, 'full' => true, 'options' => array( 'Vacant land / lot', 'Tear-down', 'Renovation opportunity (home needing repairs)', 'Residential development site', 'Single-family home', 'Duplex / multifamily', 'Townhome', 'Other' ) ),
+				'address'       => array( 'label' => __( 'Property address or parcel location', 'feran-waju' ), 'type' => 'text', 'required' => true, 'full' => true, 'autocomplete' => 'street-address', 'placeholder' => __( 'Street address, or nearest cross streets / parcel ID for land', 'feran-waju' ) ),
 				'city'          => array( 'label' => __( 'City', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'address-level2' ),
 				'zip'           => array( 'label' => __( 'ZIP code', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'postal-code', 'inputmode' => 'numeric' ),
-				'property_type' => array( 'label' => __( 'Property type', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Single-family home', 'Duplex / multi-family', 'Townhome', 'Vacant lot / land', 'Tear-down', 'Other' ) ),
-				'condition'     => array( 'label' => __( 'Condition', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Move-in ready', 'Needs minor repairs', 'Needs major repairs', 'Tear-down', 'Vacant land' ) ),
+				'lot_size'      => array( 'label' => __( 'Lot size or acreage', 'feran-waju' ), 'type' => 'text', 'placeholder' => __( 'e.g. 0.25 acre, 50 × 150 ft', 'feran-waju' ) ),
+				'zoning'        => array( 'label' => __( 'Zoning (if known)', 'feran-waju' ), 'type' => 'text', 'placeholder' => __( 'e.g. R-7.5(A), MF-2', 'feran-waju' ) ),
+				'condition'     => array( 'label' => __( 'Current condition', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Vacant land — no structures', 'Move-in ready', 'Needs minor repairs', 'Needs major repairs', 'Tear-down / uninhabitable', 'Not sure' ) ),
+				'occupancy'     => array( 'label' => __( 'Occupancy', 'feran-waju' ), 'type' => 'select', 'options' => array( 'Vacant', 'Owner-occupied', 'Tenant-occupied', 'Not applicable (land)' ) ),
+				'utilities'     => array( 'label' => __( 'Utilities', 'feran-waju' ), 'type' => 'select', 'options' => array( 'Connected / available at the site', 'Available nearby', 'Not available', 'Not sure' ) ),
+				'development'   => array( 'label' => __( 'Development potential', 'feran-waju' ), 'type' => 'select', 'options' => array( 'Single home', 'Duplex / 2–4 units', 'Townhomes / multiple lots', 'Subdivision or larger site', 'Not sure' ) ),
+				'h_sale'        => array( 'label' => __( 'Sale details', 'feran-waju' ), 'type' => 'heading' ),
 				'timeline'      => array( 'label' => __( 'Ideal timeline', 'feran-waju' ), 'type' => 'select', 'options' => array( 'As soon as possible', '1–3 months', '3–6 months', '6+ months', 'Just exploring' ) ),
 				'price'         => array( 'label' => __( 'Asking price (optional)', 'feran-waju' ), 'type' => 'text', 'inputmode' => 'decimal' ),
-				'message'       => array( 'label' => __( 'Tell us about the property', 'feran-waju' ), 'type' => 'textarea', 'full' => true, 'placeholder' => __( 'Lot size, bedrooms/bathrooms, occupancy, known repairs, anything else helpful.', 'feran-waju' ) ),
+				'message'       => array( 'label' => __( 'Tell us about the property', 'feran-waju' ), 'type' => 'textarea', 'full' => true, 'placeholder' => __( 'Bedrooms/bathrooms, known repairs, surveys or plans available, liens, access, anything else helpful.', 'feran-waju' ) ),
 			),
 		),
 		'partner' => array(
@@ -52,16 +60,32 @@ function fw_forms() {
 			'success_title' => __( 'Thank you — your application has been received.', 'feran-waju' ),
 			'success_text'  => __( 'We will review your details and reach out when a project matches your trade and service area. Submitting an application does not guarantee work.', 'feran-waju' ),
 			'fields' => array(
+				'h_company'    => array( 'label' => __( 'Company', 'feran-waju' ), 'type' => 'heading' ),
 				'name'         => array( 'label' => __( 'Contact name', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'name' ),
 				'company'      => array( 'label' => __( 'Company name', 'feran-waju' ), 'type' => 'text', 'required' => true, 'autocomplete' => 'organization' ),
 				'email'        => array( 'label' => __( 'Email', 'feran-waju' ), 'type' => 'email', 'required' => true, 'autocomplete' => 'email' ),
 				'phone'        => array( 'label' => __( 'Phone', 'feran-waju' ), 'type' => 'tel', 'required' => true, 'autocomplete' => 'tel' ),
-				'trade'        => array( 'label' => __( 'Primary trade', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'General contractor', 'Framing / carpentry', 'Concrete / foundation', 'Roofing', 'Electrical', 'Plumbing', 'HVAC', 'Drywall / painting', 'Flooring / tile', 'Cabinetry / millwork', 'Landscaping / site work', 'Demolition', 'Other' ) ),
+				'business_address' => array( 'label' => __( 'Business address', 'feran-waju' ), 'type' => 'text', 'required' => true, 'full' => true, 'autocomplete' => 'street-address' ),
+				'structure'    => array( 'label' => __( 'Business structure', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Sole proprietor', 'LLC', 'Corporation', 'Partnership', 'Other' ) ),
 				'experience'   => array( 'label' => __( 'Years in business', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Less than 2 years', '2–5 years', '5–10 years', '10+ years' ) ),
+				'website'      => array( 'label' => __( 'Website or portfolio (optional)', 'feran-waju' ), 'type' => 'url', 'autocomplete' => 'url', 'full' => true ),
+				'h_trade'      => array( 'label' => __( 'Trade & capacity', 'feran-waju' ), 'type' => 'heading' ),
+				'trade'        => array( 'label' => __( 'Primary trade', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'General contractor', 'Framing / carpentry', 'Concrete / foundation', 'Roofing', 'Electrical', 'Plumbing', 'HVAC', 'Drywall / painting', 'Flooring / tile', 'Cabinetry / millwork', 'Landscaping / site work', 'Demolition', 'Accessibility modifications', 'Janitorial / commercial cleaning', 'Facility maintenance', 'Pressure washing / exterior cleaning', 'Other' ) ),
+				'other_trades' => array( 'label' => __( 'Other trades or services (optional)', 'feran-waju' ), 'type' => 'text' ),
 				'area'         => array( 'label' => __( 'Service area', 'feran-waju' ), 'type' => 'text', 'required' => true, 'placeholder' => __( 'e.g. Dallas County, Tarrant County', 'feran-waju' ) ),
-				'insured'      => array( 'label' => __( 'Licensed and insured?', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Yes — licensed and insured', 'Insured only', 'Not currently' ) ),
-				'website'      => array( 'label' => __( 'Website or portfolio (optional)', 'feran-waju' ), 'type' => 'url', 'autocomplete' => 'url' ),
-				'message'      => array( 'label' => __( 'Tell us about your work', 'feran-waju' ), 'type' => 'textarea', 'required' => true, 'full' => true, 'placeholder' => __( 'Typical project size, crew size, certifications, references, availability.', 'feran-waju' ) ),
+				'crew_size'    => array( 'label' => __( 'Crew size', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( '1–2', '3–5', '6–15', '16+' ) ),
+				'project_size' => array( 'label' => __( 'Typical project size', 'feran-waju' ), 'type' => 'select', 'options' => array( 'Under $25,000', '$25,000–$100,000', '$100,000–$500,000', 'Over $500,000' ) ),
+				'public_work'  => array( 'label' => __( 'Government or public-sector experience?', 'feran-waju' ), 'type' => 'select', 'options' => array( 'Yes — as a prime contractor', 'Yes — as a subcontractor', 'No' ) ),
+				'h_quals'      => array( 'label' => __( 'Licensing, insurance & compliance', 'feran-waju' ), 'type' => 'heading' ),
+				'license'      => array( 'label' => __( 'Trade license type and number', 'feran-waju' ), 'type' => 'text', 'full' => true, 'placeholder' => __( 'e.g. TDLR electrical contractor #…, or "Not required for my trade"', 'feran-waju' ) ),
+				'liability'    => array( 'label' => __( 'General liability insurance', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Yes — $1M+ per occurrence', 'Yes — under $1M per occurrence', 'No' ) ),
+				'workers_comp' => array( 'label' => __( 'Workers’ compensation', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Yes', 'No / exempt' ) ),
+				'bonding'      => array( 'label' => __( 'Bonding', 'feran-waju' ), 'type' => 'select', 'options' => array( 'Bonded', 'Can obtain bonding', 'Not bonded' ) ),
+				'documents'    => array( 'label' => __( 'Can you provide a W-9 and certificate of insurance on request?', 'feran-waju' ), 'type' => 'select', 'required' => true, 'options' => array( 'Yes', 'No' ) ),
+				'registrations' => array( 'label' => __( 'Registrations & certifications (optional)', 'feran-waju' ), 'type' => 'text', 'full' => true, 'placeholder' => __( 'e.g. SAM.gov UEI, Texas HUB, MBE/WBE, OSHA 10/30, EPA RRP lead-safe', 'feran-waju' ) ),
+				'h_refs'       => array( 'label' => __( 'References & experience', 'feran-waju' ), 'type' => 'heading' ),
+				'references'   => array( 'label' => __( 'Two or three recent references', 'feran-waju' ), 'type' => 'textarea', 'required' => true, 'full' => true, 'placeholder' => __( 'Name, company, phone or email, and the project you completed for them.', 'feran-waju' ) ),
+				'message'      => array( 'label' => __( 'Tell us about your work', 'feran-waju' ), 'type' => 'textarea', 'required' => true, 'full' => true, 'placeholder' => __( 'Recent projects, specialties, safety record and availability.', 'feran-waju' ) ),
 			),
 		),
 		'contact' => array(
@@ -79,6 +103,50 @@ function fw_forms() {
 			),
 		),
 	);
+}
+
+/**
+ * A form's input fields, without its section headings.
+ */
+function fw_input_fields( $form ) {
+	return array_filter(
+		$form['fields'],
+		function ( $field ) {
+			return 'heading' !== $field['type'];
+		}
+	);
+}
+
+/**
+ * Spam signals in submitted values: links in name fields or a message stuffed with links.
+ */
+function fw_looks_like_spam( $values ) {
+	foreach ( array( 'name', 'company', 'organization' ) as $key ) {
+		if ( ! empty( $values[ $key ] ) && preg_match( '#https?://|www\.#i', $values[ $key ] ) ) {
+			return true;
+		}
+	}
+	$links = 0;
+	foreach ( array( 'message', 'references' ) as $key ) {
+		if ( ! empty( $values[ $key ] ) ) {
+			$links += preg_match_all( '#https?://#i', $values[ $key ] );
+		}
+	}
+	return $links > 3;
+}
+
+/**
+ * Per-visitor submission limit: at most 5 submissions in 10 minutes from one IP address.
+ */
+function fw_rate_limited() {
+	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$key  = 'fw_rate_' . md5( $ip );
+	$hits = (int) get_transient( $key );
+	if ( $hits >= 5 ) {
+		return true;
+	}
+	set_transient( $key, $hits + 1, 10 * MINUTE_IN_SECONDS );
+	return false;
 }
 
 /**
@@ -147,6 +215,10 @@ function fw_render_form( $type ) {
 		<div class="fw-form__grid">
 			<?php
 			foreach ( $form['fields'] as $key => $field ) :
+				if ( 'heading' === $field['type'] ) {
+					printf( '<h3 class="fw-form__section">%s</h3>', esc_html( $field['label'] ) );
+					continue;
+				}
 				$field_id  = $id . '-' . $key;
 				$value     = isset( $values[ $key ] ) ? $values[ $key ] : '';
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- preselects an option only.
@@ -255,7 +327,7 @@ function fw_handle_submit() {
 		$errors['_form'] = __( 'Your session expired. Please submit the form again.', 'feran-waju' );
 	}
 
-	foreach ( $forms[ $type ]['fields'] as $key => $field ) {
+	foreach ( fw_input_fields( $forms[ $type ] ) as $key => $field ) {
 		$raw = isset( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by type below.
 		$raw = is_string( $raw ) ? $raw : '';
 
@@ -293,6 +365,14 @@ function fw_handle_submit() {
 	}
 	// phpcs:enable
 
+	if ( ! $errors && fw_looks_like_spam( $values ) ) {
+		wp_safe_redirect( $success );
+		exit;
+	}
+	if ( ! $errors && fw_rate_limited() ) {
+		$errors['_form'] = __( 'We have received several submissions from you in a short time. Please wait a few minutes and try again, or email us directly.', 'feran-waju' );
+	}
+
 	if ( $errors ) {
 		$token = strtolower( wp_generate_password( 16, false ) );
 		set_transient( 'fw_form_' . $token, array( 'errors' => $errors, 'values' => $values ), 15 * MINUTE_IN_SECONDS );
@@ -310,7 +390,7 @@ add_action( 'admin_post_nopriv_fw_submit', 'fw_handle_submit' );
 function fw_store_submission( $type, $values ) {
 	$form     = fw_forms()[ $type ];
 	$labelled = array();
-	foreach ( $form['fields'] as $key => $field ) {
+	foreach ( fw_input_fields( $form ) as $key => $field ) {
 		if ( '' !== $values[ $key ] ) {
 			$labelled[ $field['label'] ] = $values[ $key ];
 		}
@@ -319,7 +399,7 @@ function fw_store_submission( $type, $values ) {
 
 	$title = $form['label'] . ' — ' . $values['name'];
 	if ( 'sell' === $type ) {
-		$title .= ' — ' . $values['address'] . ', ' . $values['city'];
+		$title .= ' — ' . $values['property_type'] . ', ' . $values['address'] . ', ' . $values['city'];
 	} elseif ( 'contractor' === $type ) {
 		$title .= ' — ' . $values['company'] . ' (' . $values['trade'] . ')';
 	} elseif ( 'contact' === $type && FW_GOV_SUBJECT === $values['subject'] ) {
@@ -357,7 +437,7 @@ function fw_store_submission( $type, $values ) {
 
 	// Name, email and phone head the email's contact card, so they are left out of the detail rows.
 	$rows = array();
-	foreach ( $form['fields'] as $key => $field ) {
+	foreach ( fw_input_fields( $form ) as $key => $field ) {
 		if ( '' !== $values[ $key ] && ! in_array( $key, array( 'name', 'email', 'phone' ), true ) ) {
 			$rows[] = array( 'label' => $field['label'], 'value' => $values[ $key ], 'type' => $field['type'] );
 		}

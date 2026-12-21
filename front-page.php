@@ -32,6 +32,7 @@ $slides = fw_hero_slides();
 				</div>
 			<?php endforeach; ?>
 		</div>
+		<?php fw_illustrative_tag( __( 'Illustrative images', 'feran-waju' ) ); ?>
 	<?php endif; ?>
 	<div class="hero__grid" aria-hidden="true"></div>
 	<div class="container hero__inner">

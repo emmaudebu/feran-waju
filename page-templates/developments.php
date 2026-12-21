@@ -13,7 +13,7 @@ fw_page_hero(
 	array(
 		'eyebrow' => __( 'Portfolio', 'feran-waju' ),
 		'title'   => __( 'Developments', 'feran-waju' ),
-		'lead'    => __( 'Thoughtfully planned duplexes, townhomes, luxury and single-family homes across Dallas–Fort Worth.', 'feran-waju' ),
+		'lead'    => __( 'Thoughtfully planned duplexes, townhomes, luxury and single-family homes across Dallas–Fort Worth and surrounding areas.', 'feran-waju' ),
 	)
 );
 
@@ -29,7 +29,26 @@ $projects = new WP_Query(
 <section class="section section--light">
 	<div class="container">
 		<?php if ( $projects->have_posts() ) : ?>
-			<div class="project-grid">
+			<?php
+			$stages = array();
+			foreach ( $projects->posts as $project ) {
+				$stages[ fw_development_stage( $project->ID ) ] = true;
+			}
+			?>
+			<div class="portfolio-bar reveal">
+				<?php if ( count( $stages ) > 1 ) : ?>
+					<div class="portfolio-filter" role="group" aria-label="<?php esc_attr_e( 'Filter projects by stage', 'feran-waju' ); ?>">
+						<button type="button" class="portfolio-filter__btn" data-filter="all" aria-pressed="true"><?php esc_html_e( 'All Projects', 'feran-waju' ); ?></button>
+						<?php foreach ( fw_development_stages() as $stage => $label ) : ?>
+							<?php if ( isset( $stages[ $stage ] ) ) : ?>
+								<button type="button" class="portfolio-filter__btn" data-filter="<?php echo esc_attr( $stage ); ?>" aria-pressed="false"><?php echo esc_html( $label ); ?></button>
+							<?php endif; ?>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+				<p class="portfolio-note"><?php esc_html_e( 'Projects in concept, planning or pre-development are proposed and not yet built. Images marked “Concept image” are illustrations, not photographs of completed FERAN & WAJU projects.', 'feran-waju' ); ?></p>
+			</div>
+			<div class="project-grid" data-portfolio>
 				<?php
 				while ( $projects->have_posts() ) :
 					$projects->the_post();
@@ -46,7 +65,12 @@ $projects = new WP_Query(
 				<div class="empty-state__content">
 					<?php fw_eyebrow( __( 'Coming Soon', 'feran-waju' ) ); ?>
 					<h2 class="section-title"><?php esc_html_e( 'Our portfolio is taking shape.', 'feran-waju' ); ?></h2>
-					<p><?php esc_html_e( 'Check back for updates on future acquisitions and development projects.', 'feran-waju' ); ?></p>
+					<p><?php esc_html_e( 'Future acquisitions and development projects will be added here as they progress, from concept and planning through construction and completion.', 'feran-waju' ); ?></p>
+					<ul class="stage-list" role="list">
+						<?php foreach ( fw_development_stages() as $label ) : ?>
+							<li><?php echo esc_html( $label ); ?></li>
+						<?php endforeach; ?>
+					</ul>
 					<div class="btn-row">
 						<?php fw_button( __( 'Sell Your Property', 'feran-waju' ), fw_page_url( 'sell-your-property' ), 'gold' ); ?>
 						<?php fw_button( __( 'Partner With Us', 'feran-waju' ), fw_page_url( 'partner-with-us' ), 'link' ); ?>

@@ -27,7 +27,7 @@ fw_page_hero(
 			</div>
 			<div class="story__stat">
 				<span class="story__stat-label"><?php esc_html_e( 'Focused on', 'feran-waju' ); ?></span>
-				<span class="story__stat-value"><?php esc_html_e( 'Dallas–Fort Worth', 'feran-waju' ); ?></span>
+				<span class="story__stat-value"><?php esc_html_e( 'Dallas–Fort Worth & surrounding areas', 'feran-waju' ); ?></span>
 			</div>
 			<?php fw_capability_button( 'outline', 'story__download' ); ?>
 			<?php get_template_part( 'template-parts/certifications' ); ?>
@@ -35,7 +35,7 @@ fw_page_hero(
 		<div class="story__body prose reveal" style="--i:1">
 			<p class="lead"><?php esc_html_e( 'FERAN & WAJU LLC is a privately owned real estate investment and development company based in Dallas, Texas, with a vision to transform real estate opportunities into exceptional properties and lasting value.', 'feran-waju' ); ?></p>
 			<p><?php esc_html_e( 'Founded with a passion for real estate, entrepreneurship and generational wealth, FERAN & WAJU is built on the belief that real estate is more than acquiring, developing and selling properties. It is about creating opportunities, enhancing communities and building a meaningful legacy for future generations.', 'feran-waju' ); ?></p>
-			<p><?php esc_html_e( 'Our focus includes residential development, land acquisition, property redevelopment and strategic real estate investments across Dallas–Fort Worth. Through thoughtful planning, innovative design, responsible investment and a commitment to quality, we aspire to create properties that combine modern elegance, functionality, comfort and enduring value.', 'feran-waju' ); ?></p>
+			<p><?php esc_html_e( 'Our focus includes residential development, land acquisition, property redevelopment and strategic real estate investments across Dallas–Fort Worth and surrounding areas. Through thoughtful planning, innovative design, responsible investment and a commitment to quality, we aspire to create properties that combine modern elegance, functionality, comfort and enduring value.', 'feran-waju' ); ?></p>
 			<?php
 			while ( have_posts() ) :
 				the_post();
@@ -74,7 +74,7 @@ get_template_part( 'template-parts/section-values' );
 			<li class="area-list__item reveal">
 				<span class="area-list__num">03</span>
 				<h3 class="area-list__title"><?php esc_html_e( 'Land Acquisition', 'feran-waju' ); ?></h3>
-				<p><?php esc_html_e( 'Evaluating vacant lots and redevelopment sites across Dallas–Fort Worth.', 'feran-waju' ); ?></p>
+				<p><?php esc_html_e( 'Evaluating vacant lots and redevelopment sites across Dallas–Fort Worth and surrounding areas.', 'feran-waju' ); ?></p>
 			</li>
 			<li class="area-list__item reveal">
 				<span class="area-list__num">04</span>

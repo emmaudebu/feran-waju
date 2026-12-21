@@ -10,20 +10,21 @@ get_header();
 fw_page_hero(
 	array(
 		'eyebrow' => __( 'Sell Your Property', 'feran-waju' ),
-		'title'   => __( 'Have a property or vacant lot in <em>Dallas–Fort Worth?</em>', 'feran-waju' ),
-		'lead'    => __( 'We welcome opportunities to evaluate homes needing repairs, tear-downs, vacant land and other residential properties.', 'feran-waju' ),
+		'title'   => __( 'Have land, a tear-down or a property in <em>Dallas–Fort Worth?</em>', 'feran-waju' ),
+		'lead'    => __( 'We evaluate vacant land, tear-downs, renovation opportunities and residential development sites across Dallas–Fort Worth and surrounding areas.', 'feran-waju' ),
 	)
 );
 
 $types = array(
-	'repairs'  => __( 'Homes needing repairs', 'feran-waju' ),
-	'teardown' => __( 'Tear-downs', 'feran-waju' ),
-	'land'     => __( 'Vacant land & lots', 'feran-waju' ),
-	'home'     => __( 'Other residential properties', 'feran-waju' ),
+	array( 'land', __( 'Vacant land & lots', 'feran-waju' ), __( 'Infill lots, acreage and parcels, with or without utilities.', 'feran-waju' ) ),
+	array( 'teardown', __( 'Tear-downs', 'feran-waju' ), __( 'Homes past repair where the value is in the lot.', 'feran-waju' ) ),
+	array( 'repairs', __( 'Renovation opportunities', 'feran-waju' ), __( 'Homes needing light to major repairs, occupied or vacant.', 'feran-waju' ) ),
+	array( 'residential', __( 'Residential development sites', 'feran-waju' ), __( 'Sites suited to duplexes, townhomes or several new homes.', 'feran-waju' ) ),
+	array( 'home', __( 'Other residential properties', 'feran-waju' ), __( 'Single-family homes, duplexes and small multifamily.', 'feran-waju' ) ),
 );
 
 $steps = array(
-	array( __( 'Submit your details', 'feran-waju' ), __( 'Share the property address, condition and anything else we should know.', 'feran-waju' ) ),
+	array( __( 'Submit your details', 'feran-waju' ), __( 'Share the address or parcel location, lot size, zoning and condition. Approximate answers are fine.', 'feran-waju' ) ),
 	array( __( 'We review', 'feran-waju' ), __( 'Our team evaluates each submission against our current acquisition focus.', 'feran-waju' ) ),
 	array( __( 'We follow up', 'feran-waju' ), __( 'If the property aligns with our goals, we will reach out to discuss next steps.', 'feran-waju' ) ),
 );
@@ -35,8 +36,8 @@ $steps = array(
 			<?php fw_eyebrow( __( 'What We Consider', 'feran-waju' ) ); ?>
 			<h2 class="section-title section-title--sm"><?php esc_html_e( 'Submit your property for consideration.', 'feran-waju' ); ?></h2>
 			<ul class="check-list" role="list">
-				<?php foreach ( $types as $icon => $label ) : ?>
-					<li><?php echo fw_icon( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php echo esc_html( $label ); ?></span></li>
+				<?php foreach ( $types as list( $icon, $label, $text ) ) : ?>
+					<li><?php echo fw_icon( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><strong><?php echo esc_html( $label ); ?></strong> <small><?php echo esc_html( $text ); ?></small></span></li>
 				<?php endforeach; ?>
 			</ul>
 

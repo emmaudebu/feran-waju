@@ -6,10 +6,10 @@
  */
 
 $types = array(
-	'repairs'  => __( 'Homes needing repairs', 'feran-waju' ),
-	'teardown' => __( 'Tear-downs', 'feran-waju' ),
-	'land'     => __( 'Vacant land & lots', 'feran-waju' ),
-	'home'     => __( 'Other residential properties', 'feran-waju' ),
+	'land'        => __( 'Vacant land & lots', 'feran-waju' ),
+	'teardown'    => __( 'Tear-downs', 'feran-waju' ),
+	'repairs'     => __( 'Renovation opportunities', 'feran-waju' ),
+	'residential' => __( 'Residential development sites', 'feran-waju' ),
 );
 ?>
 <section class="section section--charcoal sell-cta">
@@ -18,7 +18,7 @@ $types = array(
 		<div class="sell-cta__content reveal">
 			<?php fw_eyebrow( __( 'Sell Your Property', 'feran-waju' ) ); ?>
 			<h2 class="section-title"><?php esc_html_e( 'Have a property or vacant lot in Dallas–Fort Worth?', 'feran-waju' ); ?></h2>
-			<p class="sell-cta__text"><?php esc_html_e( 'We welcome opportunities to evaluate homes needing repairs, tear-downs, vacant land and other residential properties. Submit your property details for consideration.', 'feran-waju' ); ?></p>
+			<p class="sell-cta__text"><?php esc_html_e( 'We welcome opportunities to evaluate vacant land, tear-downs, renovation opportunities and residential development sites across Dallas–Fort Worth and surrounding areas. Submit your property details for consideration.', 'feran-waju' ); ?></p>
 			<div class="btn-row">
 				<?php fw_button( __( 'Submit Your Property', 'feran-waju' ), fw_page_url( 'sell-your-property' ), 'gold' ); ?>
 			</div>

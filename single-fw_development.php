@@ -30,7 +30,7 @@ while ( have_posts() ) :
 				<figure class="single-media">
 					<?php the_post_thumbnail( 'fw-wide' ); ?>
 					<?php if ( get_post_meta( get_the_ID(), 'fw_illustrative', true ) ) : ?>
-						<span class="illustrative-tag"><?php esc_html_e( 'Illustrative photo', 'feran-waju' ); ?></span>
+						<?php fw_illustrative_tag( __( 'Concept image — not a photo of a completed project', 'feran-waju' ) ); ?>
 					<?php endif; ?>
 				</figure>
 			<?php endif; ?>

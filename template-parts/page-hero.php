@@ -4,7 +4,7 @@
  *
  * @package feran-waju
  *
- * @var array $args { eyebrow, title, lead, crumb }
+ * @var array $args { eyebrow, title, lead, crumb, class, buttons: array of array( label, url, variant ), capability: bool }
  */
 
 $args = wp_parse_args(
@@ -14,6 +14,9 @@ $args = wp_parse_args(
 		'title'   => get_the_title(),
 		'lead'    => '',
 		'crumb'   => is_singular() ? get_the_title() : '',
+		'class'      => '',
+		'buttons'    => array(),
+		'capability' => false,
 	)
 );
 if ( ! $args['crumb'] ) {
@@ -21,7 +24,7 @@ if ( ! $args['crumb'] ) {
 }
 $bg_id = fw_page_hero_image();
 ?>
-<section class="page-hero<?php echo $bg_id ? ' page-hero--photo' : ''; ?>">
+<section class="page-hero<?php echo $bg_id ? ' page-hero--photo' : ''; ?><?php echo $args['class'] ? ' ' . esc_attr( $args['class'] ) : ''; ?>">
 	<?php if ( $bg_id ) : ?>
 		<div class="page-hero__bg" aria-hidden="true">
 			<?php
@@ -39,6 +42,7 @@ $bg_id = fw_page_hero_image();
 			);
 			?>
 		</div>
+		<?php fw_illustrative_tag(); ?>
 	<?php endif; ?>
 	<div class="page-hero__grid" aria-hidden="true"></div>
 	<img class="page-hero__mark" src="<?php echo esc_url( fw_img( 'logo-mark.png' ) ); ?>" alt="" width="296" height="168">
@@ -54,6 +58,18 @@ $bg_id = fw_page_hero_image();
 		<h1 class="page-hero__title"><?php echo wp_kses( $args['title'], array( 'em' => array(), 'br' => array() ) ); ?></h1>
 		<?php if ( $args['lead'] ) : ?>
 			<p class="page-hero__lead"><?php echo esc_html( $args['lead'] ); ?></p>
+		<?php endif; ?>
+		<?php if ( $args['buttons'] || ( $args['capability'] && fw_capability_url() ) ) : ?>
+			<div class="btn-row page-hero__actions">
+				<?php
+				if ( $args['capability'] ) {
+					fw_capability_button( 'gold' );
+				}
+				foreach ( $args['buttons'] as $button ) {
+					fw_button( $button[0], $button[1], isset( $button[2] ) ? $button[2] : 'outline' );
+				}
+				?>
+			</div>
 		<?php endif; ?>
 	</div>
 </section>

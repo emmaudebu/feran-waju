@@ -16,18 +16,24 @@ function fw_defaults() {
 		'notify_email'     => '',
 		'gov_email'        => '',
 		'phone'            => '',
-		'address_line1'    => '4245 N Central Expy, #490',
+		'address_line1'    => '4245 N Central Expy, Suite 490',
 		'address_line2'    => 'Dallas, TX 75205',
 		'hours'            => 'By appointment only',
 		'hero_eyebrow'     => 'Dallas – Fort Worth',
 		'hero_title'       => 'Building Value. Creating Legacies.',
-		'hero_text'        => 'FERAN & WAJU LLC is a Dallas-based real estate investment and development company focused on identifying opportunities, thoughtfully transforming properties and creating lasting value.',
-		'coming_soon_text' => 'Our new website is almost ready. FERAN & WAJU LLC is a Dallas-based real estate investment and development company transforming opportunities into exceptional properties and lasting value across Dallas–Fort Worth.',
-		'meta_description' => 'FERAN & WAJU LLC is a Dallas-based real estate investment and development company focused on residential development, property redevelopment, land acquisition and long-term real estate investment across Dallas–Fort Worth.',
+		'hero_text'        => 'FERAN & WAJU LLC is a Dallas-based real estate investment and development company focused on identifying opportunities, thoughtfully transforming properties and creating lasting value across Dallas–Fort Worth and surrounding areas.',
+		'coming_soon_text' => 'Our new website is almost ready. FERAN & WAJU LLC is a Dallas-based real estate investment and development company transforming opportunities into exceptional properties and lasting value across Dallas–Fort Worth and surrounding areas.',
+		'meta_description' => 'FERAN & WAJU LLC is a Dallas-based real estate investment and development company focused on residential development, property redevelopment, land acquisition and long-term real estate investment across Dallas–Fort Worth and surrounding areas.',
 		'consent_text'     => 'I agree that FERAN & WAJU LLC may contact me by phone or email about this submission. I understand that submitting this form does not create any obligation and does not guarantee an offer.',
 		'linkedin'         => '',
 		'instagram'        => '',
 		'facebook'         => '',
+		'uei'              => '',
+		'cage'             => '',
+		'tx_file'          => '',
+		'naics'            => "236118 — Residential Remodelers\n236115 — New Single-Family Housing Construction (except For-Sale Builders)\n236116 — New Multifamily Housing Construction (except For-Sale Builders)\n236117 — New Housing For-Sale Builders\n561210 — Facilities Support Services\n561720 — Janitorial Services\n561790 — Other Services to Buildings and Dwellings",
+		'ga_id'            => '',
+		'gsc_verify'       => '',
 	);
 }
 
@@ -115,6 +121,40 @@ function fw_certifications() {
 	return $ids;
 }
 
+/**
+ * NAICS codes from the Customizer, one "code — title" per line.
+ *
+ * @return array[] Each item: array( 'code' => ..., 'title' => ... ).
+ */
+function fw_naics_codes() {
+	$codes = array();
+	foreach ( preg_split( '/\R/', (string) fw_opt( 'naics' ) ) as $line ) {
+		$parts = preg_split( '/\s*[—–-]\s*/u', trim( $line ), 2 );
+		if ( '' !== $parts[0] ) {
+			$codes[] = array( 'code' => $parts[0], 'title' => isset( $parts[1] ) ? $parts[1] : '' );
+		}
+	}
+	return $codes;
+}
+
+/**
+ * Company identifiers for the Government Services page. Federal identifiers stay
+ * listed as pending until they are entered in the Customizer.
+ */
+function fw_company_identifiers() {
+	$pending = __( 'Registration in progress', 'feran-waju' );
+	$ids     = array(
+		array( __( 'Legal name', 'feran-waju' ), 'FERAN & WAJU LLC', false ),
+		array( __( 'Entity type', 'feran-waju' ), __( 'Texas limited liability company', 'feran-waju' ), false ),
+	);
+	if ( fw_opt( 'tx_file' ) ) {
+		$ids[] = array( __( 'Texas SOS file number', 'feran-waju' ), fw_opt( 'tx_file' ), false );
+	}
+	$ids[] = array( __( 'SAM.gov UEI', 'feran-waju' ), fw_opt( 'uei' ) ? fw_opt( 'uei' ) : $pending, ! fw_opt( 'uei' ) );
+	$ids[] = array( __( 'CAGE code', 'feran-waju' ), fw_opt( 'cage' ) ? fw_opt( 'cage' ) : $pending, ! fw_opt( 'cage' ) );
+	return $ids;
+}
+
 function fw_img( $file ) {
 	return FW_URI . '/assets/images/' . $file;
 }
@@ -144,19 +184,23 @@ function fw_brand() {
 function fw_default_links( $location ) {
 	$links = array(
 		'primary' => array(
-			'about'            => __( 'About', 'feran-waju' ),
-			'developments'     => __( 'Developments', 'feran-waju' ),
-			'investments'      => __( 'Investments', 'feran-waju' ),
-			'partner-with-us'  => __( 'Partner With Us', 'feran-waju' ),
-			'contact'          => __( 'Contact', 'feran-waju' ),
+			'about'               => __( 'About', 'feran-waju' ),
+			'developments'        => __( 'Developments', 'feran-waju' ),
+			'investments'         => __( 'Investments', 'feran-waju' ),
+			'government-services' => __( 'Government Services', 'feran-waju' ),
+			'partner-with-us'     => __( 'Partner With Us', 'feran-waju' ),
+			'contact'             => __( 'Contact', 'feran-waju' ),
 		),
 		'footer'  => array(
 			'home'              => __( 'Home', 'feran-waju' ),
 			'about'             => __( 'About Us', 'feran-waju' ),
 			'developments'      => __( 'Developments', 'feran-waju' ),
 			'investments'       => __( 'Investments', 'feran-waju' ),
+			'government-services' => __( 'Government Services', 'feran-waju' ),
 			'sell-your-property' => __( 'Sell Your Property', 'feran-waju' ),
 			'partner-with-us'   => __( 'Partner With Us', 'feran-waju' ),
+			'contractor-application' => __( 'Contractor Network', 'feran-waju' ),
+			'contact'           => __( 'Contact', 'feran-waju' ),
 		),
 		'legal'   => array(
 			'privacy-policy' => __( 'Privacy Policy', 'feran-waju' ),
@@ -215,6 +259,13 @@ function fw_button( $label, $url, $variant = 'gold', $extra_class = '' ) {
 	);
 }
 
+/**
+ * Tag marking a stock or concept photo, so it is never mistaken for a completed company project.
+ */
+function fw_illustrative_tag( $text = '' ) {
+	printf( '<span class="illustrative-tag">%s</span>', esc_html( $text ? $text : __( 'Illustrative image', 'feran-waju' ) ) );
+}
+
 function fw_page_hero( $args ) {
 	get_template_part( 'template-parts/page-hero', null, $args );
 }
@@ -240,6 +291,7 @@ function fw_social_links() {
 function fw_contact_block() {
 	?>
 	<address class="contact-block">
+		<span class="contact-block__label"><?php esc_html_e( 'Business mailing address', 'feran-waju' ); ?></span>
 		<span class="contact-block__name">FERAN &amp; WAJU LLC</span>
 		<span><?php echo esc_html( fw_opt( 'address_line1' ) ); ?></span>
 		<span><?php echo esc_html( fw_opt( 'address_line2' ) ); ?></span>

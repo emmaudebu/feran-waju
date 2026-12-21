@@ -18,7 +18,7 @@ fw_page_hero(
 $partners = array(
 	array( 'builder', __( 'Builders', 'feran-waju' ), __( 'Residential builders who share our standard for thoughtful design and quality construction.', 'feran-waju' ) ),
 	array( 'repairs', __( 'Contractors', 'feran-waju' ), __( 'Trade professionals who take pride in craftsmanship, reliability and clear communication.', 'feran-waju' ) ),
-	array( 'key', __( 'Real Estate Professionals', 'feran-waju' ), __( 'Agents, brokers and advisors who can connect us with opportunities across Dallas–Fort Worth.', 'feran-waju' ) ),
+	array( 'key', __( 'Real Estate Professionals', 'feran-waju' ), __( 'Agents, brokers and advisors who can connect us with opportunities across Dallas–Fort Worth and surrounding areas.', 'feran-waju' ) ),
 	array( 'land', __( 'Landowners', 'feran-waju' ), __( 'Owners of vacant lots and redevelopment sites exploring what their land could become.', 'feran-waju' ) ),
 );
 ?>

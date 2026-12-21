@@ -11,7 +11,7 @@ fw_page_hero(
 	array(
 		'eyebrow' => __( 'Investments', 'feran-waju' ),
 		'title'   => __( 'Responsible Growth. <em>Enduring Value.</em>', 'feran-waju' ),
-		'lead'    => __( 'Pursuing real estate opportunities for responsible, long-term value creation across Dallas–Fort Worth.', 'feran-waju' ),
+		'lead'    => __( 'Pursuing real estate opportunities for responsible, long-term value creation across Dallas–Fort Worth and surrounding areas.', 'feran-waju' ),
 	)
 );
 
