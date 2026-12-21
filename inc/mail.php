@@ -14,8 +14,9 @@
  *    Optional overrides: FW_SMTP_USER (default no-reply@<domain>), FW_SMTP_HOST (default
  *    mail.<domain>), FW_SMTP_PORT (default 465, SSL).
  * 2. PHP's mail() function.
- * 3. The server's sendmail program, for hosts (like Truehost) that disable mail() but
- *    still allow popen(). No password needed: the server's own mail service delivers it.
+ * 3. The server's sendmail program, for hosts that disable mail() but still allow popen().
+ * 4. Plain SMTP to the server's own mail service on localhost:25, for hosts (like Truehost)
+ *    that disable both. cPanel's Exim accepts local connections without a password.
  *
  * Dashboard → "Website Email" shows the active transport and sends a test message.
  *
@@ -37,7 +38,7 @@ function fw_smtp_configured() {
 }
 
 /**
- * How this server can send mail: 'smtp', 'mail', 'sendmail', or '' when it can't.
+ * How this server can send mail: 'smtp', 'mail', 'sendmail', 'local', or '' when it can't.
  */
 function fw_mail_transport() {
 	if ( fw_smtp_configured() ) {
@@ -46,6 +47,8 @@ function fw_mail_transport() {
 		$transport = 'mail';
 	} elseif ( function_exists( 'popen' ) && function_exists( 'escapeshellcmd' ) && function_exists( 'escapeshellarg' ) ) {
 		$transport = 'sendmail';
+	} elseif ( function_exists( 'stream_socket_client' ) ) {
+		$transport = 'local';
 	} else {
 		$transport = '';
 	}
@@ -74,6 +77,15 @@ add_action(
 		$transport = fw_mail_transport();
 		if ( 'sendmail' === $transport ) {
 			$phpmailer->isSendmail();
+			return;
+		}
+		if ( 'local' === $transport ) {
+			$phpmailer->isSMTP();
+			$phpmailer->Host        = defined( 'FW_SMTP_HOST' ) ? FW_SMTP_HOST : 'localhost';
+			$phpmailer->Port        = 25;
+			$phpmailer->SMTPAuth    = false;
+			$phpmailer->SMTPAutoTLS = false; // Loopback only; the server certificate won't match "localhost".
+			$phpmailer->Timeout     = 15;
 			return;
 		}
 		if ( 'smtp' !== $transport ) {
@@ -112,6 +124,7 @@ function fw_mail_transport_label( $transport ) {
 		'smtp'     => __( 'SMTP (authenticated mailbox)', 'feran-waju' ),
 		'mail'     => __( 'PHP mail()', 'feran-waju' ),
 		'sendmail' => __( 'Server sendmail', 'feran-waju' ),
+		'local'    => __( 'Server mail service (localhost SMTP)', 'feran-waju' ),
 	);
 	return isset( $labels[ $transport ] ) ? $labels[ $transport ] : __( 'None — emails cannot be sent', 'feran-waju' );
 }
@@ -146,6 +159,11 @@ function fw_mail_dashboard_widget_html() {
 		esc_html__( 'Form notifications go to:', 'feran-waju' ),
 		esc_html( fw_mail_notify_address() )
 	);
+	$checks = array();
+	foreach ( array( 'mail', 'popen', 'stream_socket_client' ) as $fn ) {
+		$checks[] = $fn . ( function_exists( $fn ) ? ' ✓' : ' ✗' );
+	}
+	echo '<p class="description">' . esc_html__( 'Server functions:', 'feran-waju' ) . ' ' . esc_html( implode( ' · ', $checks ) ) . ( fw_smtp_configured() ? ' · FW_SMTP_PASS ✓' : '' ) . '</p>';
 	if ( $transport ) {
 		printf(
 			'<form method="post" action="%1$s"><input type="hidden" name="action" value="fw_mail_test">%2$s<button type="submit" class="button button-primary">%3$s</button></form>',
