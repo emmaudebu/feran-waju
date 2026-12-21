@@ -75,7 +75,7 @@ add_action( 'admin_bar_menu', 'fw_coming_soon_admin_bar', 100 );
 
 function fw_coming_soon_admin_bar_style() {
 	if ( fw_coming_soon_enabled() && is_admin_bar_showing() ) {
-		echo '<style>#wpadminbar #wp-admin-bar-fw-coming-soon > .ab-item{background:#c9a45c;color:#0b0b0b}</style>';
+		echo '<style>#wpadminbar #wp-admin-bar-fw-coming-soon > .ab-item{background:#c8b07a;color:#1a3327}</style>';
 	}
 }
 add_action( 'wp_head', 'fw_coming_soon_admin_bar_style' );

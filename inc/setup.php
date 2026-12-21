@@ -29,12 +29,12 @@ function fw_setup() {
 	add_theme_support(
 		'editor-color-palette',
 		array(
-			array( 'name' => __( 'Black', 'feran-waju' ), 'slug' => 'black', 'color' => '#0b0b0b' ),
-			array( 'name' => __( 'Gold', 'feran-waju' ), 'slug' => 'gold', 'color' => '#c9a45c' ),
-			array( 'name' => __( 'Deep Gold', 'feran-waju' ), 'slug' => 'gold-deep', 'color' => '#86682f' ),
-			array( 'name' => __( 'Ivory', 'feran-waju' ), 'slug' => 'ivory', 'color' => '#f7f3ec' ),
-			array( 'name' => __( 'Sand', 'feran-waju' ), 'slug' => 'sand', 'color' => '#ebe3d4' ),
-			array( 'name' => __( 'Ink', 'feran-waju' ), 'slug' => 'ink', 'color' => '#1c1b19' ),
+			array( 'name' => __( 'Forest Green', 'feran-waju' ), 'slug' => 'black', 'color' => '#1a3327' ),
+			array( 'name' => __( 'Muted Gold', 'feran-waju' ), 'slug' => 'gold', 'color' => '#c8b07a' ),
+			array( 'name' => __( 'Deep Gold', 'feran-waju' ), 'slug' => 'gold-deep', 'color' => '#76663d' ),
+			array( 'name' => __( 'Ivory', 'feran-waju' ), 'slug' => 'ivory', 'color' => '#f5f0e6' ),
+			array( 'name' => __( 'Sand', 'feran-waju' ), 'slug' => 'sand', 'color' => '#e9e1d0' ),
+			array( 'name' => __( 'Ink', 'feran-waju' ), 'slug' => 'ink', 'color' => '#1d2b24' ),
 		)
 	);
 
@@ -149,7 +149,7 @@ function fw_meta_description() {
 	if ( $description ) {
 		printf( "<meta name=\"description\" content=\"%s\">\n", esc_attr( $description ) );
 	}
-	printf( "<meta name=\"theme-color\" content=\"#0b0b0b\">\n" );
+	printf( "<meta name=\"theme-color\" content=\"#1a3327\">\n" );
 	if ( fw_opt( 'gsc_verify' ) ) {
 		printf( "<meta name=\"google-site-verification\" content=\"%s\">\n", esc_attr( fw_opt( 'gsc_verify' ) ) );
 	}

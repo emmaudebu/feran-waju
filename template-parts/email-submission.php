@@ -8,14 +8,14 @@
  */
 
 $c = array(
-	'black' => '#0b0b0b',
-	'gold'  => '#c9a45c',
-	'deep'  => '#86682f',
-	'ivory' => '#f7f3ec',
-	'page'  => '#efe9df',
-	'ink'   => '#1c1b19',
-	'muted' => '#625c52',
-	'line'  => '#e7dfd0',
+	'black' => '#1a3327',
+	'gold'  => '#c8b07a',
+	'deep'  => '#76663d',
+	'ivory' => '#f5f0e6',
+	'page'  => '#ede7db',
+	'ink'   => '#1d2b24',
+	'muted' => '#5a6159',
+	'line'  => '#e4dccb',
 	'cream' => '#f3eee5',
 );
 $serif = "Georgia, 'Times New Roman', serif";
@@ -68,7 +68,7 @@ $preheader = $args['name'] . ' · ' . $args['email'] . ( $args['phone'] ? ' · '
 						<span style="display:block;font-family:<?php echo esc_attr( $sans ); ?>;font-size:9px;letter-spacing:5px;color:<?php echo esc_attr( $c['gold'] ); ?>;padding-top:3px;">REAL ESTATE</span>
 					</span>
 				</td>
-				<td class="fw-hide-sm" align="right" valign="middle" style="font-family:<?php echo esc_attr( $sans ); ?>;font-size:10px;letter-spacing:3px;color:#a8a194;">NEW SUBMISSION</td>
+				<td class="fw-hide-sm" align="right" valign="middle" style="font-family:<?php echo esc_attr( $sans ); ?>;font-size:10px;letter-spacing:3px;color:#b4b9ab;">NEW SUBMISSION</td>
 			</tr></table>
 		</td></tr>
 		<tr><td style="height:3px;line-height:3px;font-size:0;background:<?php echo esc_attr( $c['gold'] ); ?>;">&nbsp;</td></tr>
@@ -153,7 +153,7 @@ $preheader = $args['name'] . ' · ' . $args['email'] . ( $args['phone'] ? ' · '
 		<!-- Footer -->
 		<tr><td class="fw-pad" style="background:<?php echo esc_attr( $c['black'] ); ?>;padding:28px 40px;">
 			<p style="margin:0;font-family:<?php echo esc_attr( $serif ); ?>;font-style:italic;font-size:17px;color:<?php echo esc_attr( $c['gold'] ); ?>;">Building Value. Creating Legacies.</p>
-			<p style="margin:10px 0 0;font-family:<?php echo esc_attr( $sans ); ?>;font-size:12px;line-height:1.7;color:#a8a194;">
+			<p style="margin:10px 0 0;font-family:<?php echo esc_attr( $sans ); ?>;font-size:12px;line-height:1.7;color:#b4b9ab;">
 				<?php
 				/* translators: 1: form name, 2: site domain */
 				echo esc_html( sprintf( __( 'Sent from the %1$s form on %2$s. Reply to this email to respond directly.', 'feran-waju' ), $args['form_label'], wp_parse_url( home_url(), PHP_URL_HOST ) ) );
