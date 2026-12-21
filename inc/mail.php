@@ -117,6 +117,61 @@ add_filter(
 	}
 );
 
+/**
+ * The mail server's queue ID for the last message sent over SMTP (e.g. Exim's
+ * "1vXabc-0001Ab-Cd"). cPanel → Track Delivery can look a message up by it.
+ */
+function fw_mail_last_queue_id() {
+	global $phpmailer;
+	// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer API.
+	if ( ! $phpmailer instanceof PHPMailer\PHPMailer\PHPMailer || 'smtp' !== $phpmailer->Mailer ) {
+		return '';
+	}
+	$id = $phpmailer->getSMTPInstance()->getLastTransactionID();
+	return is_string( $id ) ? $id : '';
+}
+
+/**
+ * wp_mail() that also reports what happened: sent or not, the server's queue ID and any error.
+ */
+function fw_mail_send( $to, $subject, $message, $headers = array() ) {
+	$error   = '';
+	$capture = function ( $wp_error ) use ( &$error ) {
+		$error = $wp_error->get_error_message();
+	};
+	add_action( 'wp_mail_failed', $capture );
+	$sent = wp_mail( $to, $subject, $message, $headers );
+	remove_action( 'wp_mail_failed', $capture );
+
+	return array(
+		'sent'      => (bool) $sent,
+		'to'        => $to,
+		'transport' => fw_mail_transport(),
+		'queue_id'  => $sent ? fw_mail_last_queue_id() : '',
+		'error'     => $error,
+		'time'      => time(),
+	);
+}
+
+/**
+ * One line describing a fw_mail_send() result, for the dashboard.
+ */
+function fw_mail_result_text( $result ) {
+	if ( ! is_array( $result ) || ! isset( $result['sent'] ) ) {
+		return __( 'Not recorded (received before email logging was added).', 'feran-waju' );
+	}
+	if ( ! $result['sent'] ) {
+		/* translators: 1: email address, 2: error message */
+		return sprintf( __( 'Not sent to %1$s. %2$s', 'feran-waju' ), $result['to'], $result['error'] );
+	}
+	$text = sprintf( /* translators: %s: email address */ __( 'Accepted by the mail server for %s.', 'feran-waju' ), $result['to'] );
+	if ( $result['queue_id'] ) {
+		/* translators: %s: mail server message ID */
+		$text .= ' ' . sprintf( __( 'Server message ID: %s (search for it in cPanel → Track Delivery).', 'feran-waju' ), $result['queue_id'] );
+	}
+	return $text;
+}
+
 /* ---------- Dashboard: status and test email ---------- */
 
 function fw_mail_transport_label( $transport ) {
@@ -144,11 +199,18 @@ function fw_mail_dashboard_widget_html() {
 	$transport = fw_mail_transport();
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only result flag.
 	$result = isset( $_GET['fw_mail_test'] ) ? sanitize_key( $_GET['fw_mail_test'] ) : '';
-	if ( 'sent' === $result ) {
-		echo '<div class="notice notice-success inline"><p>' . esc_html( sprintf( /* translators: %s: email address */ __( 'Test email handed to the mail server for %s. Check that inbox, including Junk.', 'feran-waju' ), fw_mail_notify_address() ) ) . '</p></div>';
-	} elseif ( 'failed' === $result ) {
-		$error = get_transient( 'fw_mail_test_error' );
-		echo '<div class="notice notice-error inline"><p>' . esc_html__( 'The test email could not be sent.', 'feran-waju' ) . ( $error ? ' ' . esc_html( $error ) : '' ) . '</p></div>';
+	if ( in_array( $result, array( 'sent', 'failed' ), true ) ) {
+		$test = get_transient( 'fw_mail_test_result' );
+		printf(
+			'<div class="notice notice-%1$s inline"><p>%2$s%3$s</p></div>',
+			'sent' === $result ? 'success' : 'error',
+			esc_html( fw_mail_result_text( $test ) ),
+			'sent' === $result ? ' ' . esc_html__( 'Check that inbox, including Junk.', 'feran-waju' ) : ''
+		);
+		$log = get_transient( 'fw_mail_test_log' );
+		if ( $log ) {
+			echo '<details><summary>' . esc_html__( 'Mail server conversation', 'feran-waju' ) . '</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:260px;overflow:auto">' . esc_html( $log ) . '</pre></details>';
+		}
 	}
 	printf(
 		'<p><strong>%1$s</strong> %2$s<br><strong>%3$s</strong> %4$s<br><strong>%5$s</strong> %6$s</p>',
@@ -180,12 +242,27 @@ function fw_mail_send_test() {
 	}
 	check_admin_referer( 'fw_mail_test' );
 
-	$error   = '';
-	$capture = function ( $wp_error ) use ( &$error ) {
-		$error = $wp_error->get_error_message();
+	// Record the SMTP conversation, keeping only commands and server replies (never AUTH data or the message).
+	$log   = array();
+	$debug = function ( $phpmailer ) use ( &$log ) {
+		// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer API.
+		$phpmailer->SMTPDebug   = 2;
+		$phpmailer->Debugoutput = function ( $line ) use ( &$log ) {
+			$line = trim( $line );
+			if ( 0 === strpos( $line, 'CLIENT -> SERVER: ' ) ) {
+				$command = substr( $line, 18 );
+				if ( 0 === stripos( $command, 'AUTH' ) ) {
+					$line = 'CLIENT -> SERVER: AUTH [hidden]';
+				} elseif ( ! preg_match( '/^(EHLO|HELO|STARTTLS|MAIL FROM|RCPT TO|DATA|QUIT|RSET)\b/i', $command ) ) {
+					return;
+				}
+			}
+			$log[] = $line;
+		};
+		// phpcs:enable
 	};
-	add_action( 'wp_mail_failed', $capture );
-	$sent = wp_mail(
+	add_action( 'phpmailer_init', $debug, 99 );
+	$test = fw_mail_send(
 		fw_mail_notify_address(),
 		__( '[FERAN & WAJU] Website email test', 'feran-waju' ),
 		sprintf(
@@ -196,10 +273,16 @@ function fw_mail_send_test() {
 			wp_date( 'F j, Y g:i a' )
 		)
 	);
-	remove_action( 'wp_mail_failed', $capture );
+	remove_action( 'phpmailer_init', $debug, 99 );
+	// The global PHPMailer is reused by later sends; turn debugging back off.
+	global $phpmailer;
+	if ( $phpmailer instanceof PHPMailer\PHPMailer\PHPMailer ) {
+		$phpmailer->SMTPDebug = 0; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+	}
 
-	set_transient( 'fw_mail_test_error', $error, 10 * MINUTE_IN_SECONDS );
-	wp_safe_redirect( add_query_arg( 'fw_mail_test', $sent ? 'sent' : 'failed', admin_url( 'index.php' ) ) . '#fw_mail_status' );
+	set_transient( 'fw_mail_test_result', $test, 10 * MINUTE_IN_SECONDS );
+	set_transient( 'fw_mail_test_log', implode( "\n", $log ), 10 * MINUTE_IN_SECONDS );
+	wp_safe_redirect( add_query_arg( 'fw_mail_test', $test['sent'] ? 'sent' : 'failed', admin_url( 'index.php' ) ) . '#fw_mail_status' );
 	exit;
 }
 add_action( 'admin_post_fw_mail_test', 'fw_mail_send_test' );

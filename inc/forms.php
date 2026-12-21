@@ -473,6 +473,9 @@ function fw_store_submission( $type, $values ) {
 		'Reply-To: ' . str_replace( array( '"', '<', '>', ',' ), '', $values['name'] ) . ' <' . $values['email'] . '>',
 	);
 	/* translators: 1: form name, 2: submission title */
-	wp_mail( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title ), $html, $headers );
+	$mail = fw_mail_send( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title ), $html, $headers );
 	remove_action( 'phpmailer_init', $alt_body );
+	if ( $post_id && ! is_wp_error( $post_id ) ) {
+		update_post_meta( $post_id, 'fw_mail', $mail );
+	}
 }

@@ -229,6 +229,11 @@ function fw_submission_meta_box_html( $post ) {
 		esc_html__( 'Received', 'feran-waju' ),
 		esc_html( get_the_date( 'F j, Y g:i a', $post ) )
 	);
+	printf(
+		'<tr><th>%1$s</th><td>%2$s</td></tr>',
+		esc_html__( 'Email notification', 'feran-waju' ),
+		esc_html( fw_mail_result_text( get_post_meta( $post->ID, 'fw_mail', true ) ) )
+	);
 	echo '</tbody></table>';
 	$email = get_post_meta( $post->ID, 'fw_email', true );
 	if ( $email ) {
