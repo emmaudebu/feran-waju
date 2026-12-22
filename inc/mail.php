@@ -253,13 +253,15 @@ function fw_mail_dashboard_widget_html() {
 	echo '<p class="description">' . esc_html__( 'Server functions:', 'feran-waju' ) . ' ' . esc_html( implode( ' · ', $checks ) ) . ( fw_smtp_configured() ? ' · FW_SMTP_PASS ✓' : '' ) . '</p>';
 	if ( $transport ) {
 		printf(
-			'<form method="post" action="%1$s"><input type="hidden" name="action" value="fw_mail_test">%2$s<p><label for="fw_mail_test_to">%3$s</label><br><input type="email" id="fw_mail_test_to" name="fw_mail_test_to" class="regular-text" value="%4$s"></p><p class="description">%5$s</p><p><button type="submit" class="button button-primary">%6$s</button></p></form>',
+			'<form method="post" action="%1$s"><input type="hidden" name="action" value="fw_mail_test">%2$s<p><label for="fw_mail_test_to">%3$s</label><br><input type="email" id="fw_mail_test_to" name="fw_mail_test_to" class="regular-text" value="%4$s"></p><p class="description">%5$s</p><p><label><input type="radio" name="fw_mail_test_kind" value="simple" checked> %7$s</label><br><label><input type="radio" name="fw_mail_test_kind" value="form"> %8$s</label></p><p><button type="submit" class="button button-primary">%6$s</button></p></form>',
 			esc_url( admin_url( 'admin-post.php' ) ),
 			wp_nonce_field( 'fw_mail_test', '_wpnonce', true, false ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
 			esc_html__( 'Send test to', 'feran-waju' ),
 			esc_attr( fw_mail_notify_address() ),
 			esc_html__( 'To check delivery and authentication, send a test to a Gmail address and use “Show original”: SPF, DKIM and DMARC should all say PASS.', 'feran-waju' ),
-			esc_html__( 'Send test email', 'feran-waju' )
+			esc_html__( 'Send test email', 'feran-waju' ),
+			esc_html__( 'Short plain test', 'feran-waju' ),
+			esc_html__( 'Sample form notification (same as a real Contact form email)', 'feran-waju' )
 		);
 	}
 }
@@ -291,17 +293,22 @@ function fw_mail_send_test() {
 	};
 	add_action( 'phpmailer_init', $debug, 99 );
 	$to   = isset( $_POST['fw_mail_test_to'] ) ? sanitize_email( wp_unslash( $_POST['fw_mail_test_to'] ) ) : '';
-	$test = fw_mail_send(
-		is_email( $to ) ? $to : fw_mail_notify_address(),
-		__( '[FERAN & WAJU] Website email test', 'feran-waju' ),
-		sprintf(
-			/* translators: 1: site URL, 2: sending method, 3: date and time */
-			__( "This is a test from %1\$s.\n\nIf you can read this, form notifications from the website will reach this inbox.\n\nSending method: %2\$s\nSent: %3\$s", 'feran-waju' ),
-			home_url( '/' ),
-			fw_mail_transport_label( fw_mail_transport() ),
-			wp_date( 'F j, Y g:i a' )
-		)
-	);
+	$to   = is_email( $to ) ? $to : fw_mail_notify_address();
+	if ( isset( $_POST['fw_mail_test_kind'] ) && 'form' === $_POST['fw_mail_test_kind'] ) {
+		$test = fw_mail_send_sample_submission( $to );
+	} else {
+		$test = fw_mail_send(
+			$to,
+			__( '[FERAN & WAJU] Website email test', 'feran-waju' ),
+			sprintf(
+				/* translators: 1: site URL, 2: sending method, 3: date and time */
+				__( "This is a test from %1\$s.\n\nIf you can read this, form notifications from the website will reach this inbox.\n\nSending method: %2\$s\nSent: %3\$s", 'feran-waju' ),
+				home_url( '/' ),
+				fw_mail_transport_label( fw_mail_transport() ),
+				wp_date( 'F j, Y g:i a' )
+			)
+		);
+	}
 	remove_action( 'phpmailer_init', $debug, 99 );
 	// The global PHPMailer is reused by later sends; turn debugging back off.
 	global $phpmailer;
@@ -315,3 +322,31 @@ function fw_mail_send_test() {
 	exit;
 }
 add_action( 'admin_post_fw_mail_test', 'fw_mail_send_test' );
+
+/**
+ * Send the same email a Contact form government inquiry produces, filled with sample details.
+ */
+function fw_mail_send_sample_submission( $to ) {
+	$values = array(
+		'name'         => 'Sample Visitor',
+		'email'        => 'sample.visitor@gmail.com',
+		'phone'        => '(214) 555-0123',
+		'organization' => 'Sample Agency',
+		'subject'      => FW_GOV_SUBJECT,
+		'message'      => __( 'This is a sample message sent from the dashboard to test form notifications. No one submitted this form.', 'feran-waju' ),
+		'consent'      => '1',
+	);
+	$labelled = array();
+	foreach ( fw_input_fields( fw_forms()['contact'] ) as $key => $field ) {
+		$labelled[ $field['label'] ] = $values[ $key ];
+	}
+	$labelled[ __( 'Consent', 'feran-waju' ) ] = fw_opt( 'consent_text' );
+
+	$route = function () use ( $to ) {
+		return $to;
+	};
+	add_filter( 'fw_submission_email_to', $route );
+	$result = fw_send_submission_email( 'contact', $values, __( 'Government Inquiry', 'feran-waju' ) . ' — ' . $values['name'] . ' (sample)', $labelled );
+	remove_filter( 'fw_submission_email_to', $route );
+	return $result;
+}

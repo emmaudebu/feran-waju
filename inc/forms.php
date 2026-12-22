@@ -417,14 +417,28 @@ function fw_store_submission( $type, $values ) {
 		update_post_meta( $post_id, 'fw_type', $type );
 		update_post_meta( $post_id, 'fw_email', $values['email'] );
 		update_post_meta( $post_id, 'fw_fields', $labelled );
+	} else {
+		$post_id = 0;
 	}
 
-	$to = fw_opt( 'notify_email' ) ? fw_opt( 'notify_email' ) : fw_opt( 'email' );
+	$mail = fw_send_submission_email( $type, $values, $title, $labelled, $post_id );
+	if ( $post_id ) {
+		update_post_meta( $post_id, 'fw_mail', $mail );
+	}
+}
+
+/**
+ * Email the team about a submission. Returns the fw_mail_send() result.
+ */
+function fw_send_submission_email( $type, $values, $title, $labelled, $post_id = 0 ) {
+	$form = fw_forms()[ $type ];
+	$to   = fw_opt( 'notify_email' ) ? fw_opt( 'notify_email' ) : fw_opt( 'email' );
 	// Government inquiries go to the business email when one is set.
 	if ( 'contact' === $type && FW_GOV_SUBJECT === $values['subject'] && fw_opt( 'gov_email' ) ) {
 		$to = fw_opt( 'gov_email' );
 	}
-	$dashboard_url = ( $post_id && ! is_wp_error( $post_id ) ) ? admin_url( 'post.php?post=' . $post_id . '&action=edit' ) : '';
+	$to            = apply_filters( 'fw_submission_email_to', $to, $type, $values );
+	$dashboard_url = $post_id ? admin_url( 'post.php?post=' . $post_id . '&action=edit' ) : '';
 	$is_gov        = 'contact' === $type && FW_GOV_SUBJECT === $values['subject'];
 
 	$text = '';
@@ -475,7 +489,5 @@ function fw_store_submission( $type, $values ) {
 	/* translators: 1: form name, 2: submission title */
 	$mail = fw_mail_send( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title ), $html, $headers );
 	remove_action( 'phpmailer_init', $alt_body );
-	if ( $post_id && ! is_wp_error( $post_id ) ) {
-		update_post_meta( $post_id, 'fw_mail', $mail );
-	}
+	return $mail;
 }
