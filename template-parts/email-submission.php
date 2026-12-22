@@ -24,7 +24,7 @@ $sans  = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 $first_name = trim( strtok( $args['name'], ' ' ) );
 $reply_url  = 'mailto:' . $args['email'] . '?subject=' . rawurlencode( 'Re: ' . $args['form_label'] . ' — FERAN & WAJU' );
 
-$preheader = $args['name'] . ' · ' . $args['email'] . ( $args['phone'] ? ' · ' . $args['phone'] : '' );
+// No hidden preview text: Truehost's outgoing spam filter scores hidden text, and with a freemail Reply-To it rejects the email.
 ?>
 <!doctype html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
@@ -51,8 +51,6 @@ $preheader = $args['name'] . ' · ' . $args['email'] . ( $args['phone'] ? ' · '
 </style>
 </head>
 <body style="margin:0;padding:0;background:<?php echo esc_attr( $c['page'] ); ?>;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;"><?php echo esc_html( $preheader ); ?></div>
-
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:<?php echo esc_attr( $c['page'] ); ?>;">
 <tr><td align="center" style="padding:32px 12px;">
 

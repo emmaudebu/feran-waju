@@ -194,6 +194,9 @@ function fw_mail_result_text( $result ) {
 		/* translators: %s: mail server message ID */
 		$text .= ' ' . sprintf( __( 'Server message ID: %s (search for it in cPanel → Track Delivery).', 'feran-waju' ), $result['queue_id'] );
 	}
+	if ( $result['error'] ) {
+		$text .= ' ' . $result['error'];
+	}
 	return $text;
 }
 
@@ -295,20 +298,6 @@ function fw_mail_send_test() {
 	$to   = isset( $_POST['fw_mail_test_to'] ) ? sanitize_email( wp_unslash( $_POST['fw_mail_test_to'] ) ) : '';
 	$to   = is_email( $to ) ? $to : fw_mail_notify_address();
 	if ( isset( $_POST['fw_mail_test_kind'] ) && 'form' === $_POST['fw_mail_test_kind'] ) {
-		// TEMP diagnostic: strip parts of the sample to find what the spam filter objects to.
-		$variant = isset( $_POST['fw_variant'] ) ? sanitize_key( $_POST['fw_variant'] ) : '';
-		add_filter(
-			'wp_mail',
-			function ( $atts ) use ( $variant ) {
-				if ( false !== strpos( $variant, 'noreplyto' ) ) {
-					$atts['headers'] = array_values( array_filter( (array) $atts['headers'], function ( $h ) { return 0 !== stripos( $h, 'Reply-To:' ); } ) );
-				}
-				if ( false !== strpos( $variant, 'nopre' ) ) {
-					$atts['message'] = preg_replace( '#<div style="display:none;[^"]*">.*?</div>#s', '', $atts['message'] );
-				}
-				return $atts;
-			}
-		);
 		$test = fw_mail_send_sample_submission( $to );
 	} else {
 		$test = fw_mail_send(

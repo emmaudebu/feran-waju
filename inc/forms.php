@@ -487,7 +487,16 @@ function fw_send_submission_email( $type, $values, $title, $labelled, $post_id =
 		'Reply-To: ' . str_replace( array( '"', '<', '>', ',' ), '', $values['name'] ) . ' <' . $values['email'] . '>',
 	);
 	/* translators: 1: form name, 2: submission title */
-	$mail = fw_mail_send( $to, sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title ), $html, $headers );
+	$subject = sprintf( __( '[FERAN & WAJU] New %1$s submission: %2$s', 'feran-waju' ), $form['label'], $title );
+	$mail    = fw_mail_send( $to, $subject, $html, $headers );
+	// A freemail Reply-To counts against the email in spam filters. If the server refuses it as
+	// spam, send it again without one: the visitor's address is in the email either way.
+	if ( ! $mail['sent'] && false !== stripos( $mail['error'], 'spam' ) ) {
+		$first = $mail['error'];
+		$mail  = fw_mail_send( $to, $subject, $html, array( $headers[0] ) );
+		/* translators: %s: the first attempt's error */
+		$mail['error'] = trim( $mail['error'] . ' ' . sprintf( __( '(First attempt with Reply-To was refused: %s)', 'feran-waju' ), $first ) );
+	}
 	remove_action( 'phpmailer_init', $alt_body );
 	return $mail;
 }
