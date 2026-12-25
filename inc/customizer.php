@@ -48,7 +48,7 @@ function fw_customize_register( $wp_customize ) {
 		'instagram'        => array( 'fw_social', __( 'Instagram URL', 'feran-waju' ), 'url', 'esc_url_raw' ),
 		'facebook'         => array( 'fw_social', __( 'Facebook URL', 'feran-waju' ), 'url', 'esc_url_raw' ),
 		'coming_soon_text' => array( 'fw_coming_soon', __( 'Coming Soon message', 'feran-waju' ), 'textarea', 'sanitize_textarea_field' ),
-		'meta_description' => array( 'fw_seo', __( 'Default meta description', 'feran-waju' ), 'textarea', 'sanitize_textarea_field' ),
+		'meta_description' => array( 'fw_seo', __( 'Fallback search description, for pages without one of their own', 'feran-waju' ), 'textarea', 'sanitize_textarea_field' ),
 		'ga_id'            => array( 'fw_seo', __( 'Google Analytics 4 Measurement ID (G-XXXXXXXXXX). Leave blank to turn analytics off.', 'feran-waju' ), 'text', 'fw_sanitize_ga_id' ),
 		'gsc_verify'       => array( 'fw_seo', __( 'Google Search Console verification code (the content="…" value only)', 'feran-waju' ), 'text', 'sanitize_text_field' ),
 		'uei'              => array( 'fw_government', __( 'SAM.gov Unique Entity ID (UEI). Leave blank until verified; the page shows "Registration in progress".', 'feran-waju' ), 'text', 'sanitize_text_field' ),

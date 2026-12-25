@@ -23,7 +23,7 @@ function fw_defaults() {
 		'hero_title'       => 'Building Value. Creating Legacies.',
 		'hero_text'        => 'FERAN & WAJU LLC is a Dallas-based real estate investment and development company focused on identifying opportunities, thoughtfully transforming properties and creating lasting value across Dallas–Fort Worth and surrounding areas.',
 		'coming_soon_text' => 'Our new website is almost ready. FERAN & WAJU LLC is a Dallas-based real estate investment and development company transforming opportunities into exceptional properties and lasting value across Dallas–Fort Worth and surrounding areas.',
-		'meta_description' => 'FERAN & WAJU LLC is a Dallas-based real estate investment and development company focused on residential development, property redevelopment, land acquisition and long-term real estate investment across Dallas–Fort Worth and surrounding areas.',
+		'meta_description' => 'FERAN & WAJU LLC is a Dallas real estate investment and development company serving Dallas–Fort Worth and surrounding areas.',
 		'consent_text'     => 'I agree that FERAN & WAJU LLC may contact me by phone or email about this submission. I understand that submitting this form does not create any obligation and does not guarantee an offer.',
 		'linkedin'         => '',
 		'instagram'        => '',

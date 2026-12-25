@@ -15,6 +15,7 @@ define( 'FW_CERT_BADGES', 6 );
 define( 'FW_GOV_SUBJECT', 'Government / agency inquiry' );
 
 require FW_DIR . '/inc/setup.php';
+require FW_DIR . '/inc/seo.php';
 require FW_DIR . '/inc/template-tags.php';
 require FW_DIR . '/inc/icons.php';
 require FW_DIR . '/inc/customizer.php';
